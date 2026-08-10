@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temp
+tmp/
+temp/
+
+# WeChat DevTools local artifacts
+miniapp/.cloudbase/
+miniapp/minitest/
+
+# WeChat 项目配置（含真实 appid，不入库）
+miniapp/project.config.json
+miniapp/project.private.config.json

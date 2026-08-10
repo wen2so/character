@@ -1,0 +1,229 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">规则与属性</text>
+    <text class="seal">规</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}"><text>正在加载...</text></view>
+
+  <block wx:else>
+    <!-- Rules -->
+    <view class="section">
+      <view class="section-title-row" bindtap="onToggleSection" data-key="rules">
+        <text class="section-title">世界规则</text>
+        <text class="chevron">{{openSections.rules ? '▾' : '▸'}}</text>
+      </view>
+      <block wx:if="{{openSections.rules}}">
+        <view class="form-group">
+          <text class="label">时代背景</text>
+          <input class="input" value="{{era}}" bindinput="onRulesInput" data-field="era" placeholder="如：上古仙侠时代" />
+        </view>
+        <view class="form-group">
+          <text class="label">地点体系</text>
+          <input class="input" value="{{locationSystem}}" bindinput="onRulesInput" data-field="locationSystem" placeholder="如：七大圣地 + 无数秘境" />
+        </view>
+        <view class="form-group">
+          <text class="label">货币</text>
+          <input class="input" value="{{currency}}" bindinput="onRulesInput" data-field="currency" placeholder="如：灵石" />
+        </view>
+        <view class="form-group">
+          <text class="label">力量体系名称</text>
+          <input class="input" value="{{powerName}}" bindinput="onRulesInput" data-field="powerName" placeholder="如：修为" />
+        </view>
+        <view class="form-group">
+          <text class="label">等级（逗号分隔，第 1 个为初始）</text>
+          <input class="input" value="{{powerLevels}}" bindinput="onRulesInput" data-field="powerLevels" placeholder="凡人, 练气, 筑基, 金丹" />
+        </view>
+        <view class="form-group">
+          <text class="label">力量体系描述</text>
+          <textarea class="textarea" value="{{powerDesc}}" bindinput="onRulesInput" data-field="powerDesc" placeholder="描述修炼体系..." />
+        </view>
+        <view class="form-group">
+          <text class="label">死亡规则</text>
+          <picker mode="selector" range="{{['无死亡', '存档点复活', '永久死亡']}}" value="{{deathRuleIndex}}" bindchange="onDeathRuleChange">
+            <view class="picker">{{['无死亡', '存档点复活', '永久死亡'][deathRuleIndex]}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">时间规则</text>
+          <picker mode="selector" range="{{['连续时间', '按章节', '无']}}" value="{{timeRuleIndex}}" bindchange="onTimeRuleChange">
+            <view class="picker">{{['连续时间', '按章节', '无'][timeRuleIndex]}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">自定义规则（每行一条）</text>
+          <textarea class="textarea tall" value="{{customRules}}" bindinput="onRulesInput" data-field="customRules" placeholder="修炼需要灵根&#10;正魔两道对立" />
+        </view>
+      </block>
+    </view>
+
+    <!-- Attributes -->
+    <view class="section">
+      <view class="section-title-row" bindtap="onToggleSection" data-key="attrs">
+        <text class="section-title">属性系统</text>
+        <text class="chevron">{{openSections.attrs ? '▾' : '▸'}}</text>
+      </view>
+      <block wx:if="{{openSections.attrs}}">
+        <view class="attr-list" wx:if="{{attributes.length > 0}}">
+          <view class="card attr-card" wx:for="{{attributes}}" wx:key="id">
+            <view class="attr-header">
+              <text class="attr-name">{{item.name}}</text>
+              <text class="tag">{{item.type}}</text>
+            </view>
+            <text class="attr-meta">范围 {{item.range.min}}-{{item.range.max}} · 默认 {{item.defaultValue}}</text>
+            <text class="attr-desc">{{item.description}}</text>
+            <view class="attr-actions">
+              <button class="btn btn-ghost btn-sm" catchtap="onEditAttr" data-index="{{index}}">编辑</button>
+              <button class="btn btn-danger btn-sm" catchtap="onDeleteAttr" data-index="{{index}}">删除</button>
+            </view>
+          </view>
+        </view>
+        <button class="add-btn" bindtap="onAddAttr">+ 添加属性</button>
+      </block>
+    </view>
+
+    <!-- Prompts -->
+    <view class="section">
+      <view class="section-title-row" bindtap="onToggleSection" data-key="prompts">
+        <text class="section-title">提示词模板</text>
+        <text class="chevron">{{openSections.prompts ? '▾' : '▸'}}</text>
+      </view>
+      <block wx:if="{{openSections.prompts}}">
+        <view class="form-group">
+          <text class="label">叙述者角色</text>
+          <textarea class="textarea tall" value="{{rolePrompt}}" bindinput="onRulesInput" data-field="rolePrompt" placeholder="你是一位游戏叙事大师..." />
+        </view>
+        <view class="form-group">
+          <text class="label">世界观</text>
+          <textarea class="textarea tall" value="{{worldPrompt}}" bindinput="onRulesInput" data-field="worldPrompt" placeholder="世界的核心设定..." />
+        </view>
+        <view class="form-group">
+          <text class="label">文风</text>
+          <textarea class="textarea tall" value="{{stylePrompt}}" bindinput="onRulesInput" data-field="stylePrompt" placeholder="使用简洁流畅的中文叙述..." />
+        </view>
+        <view class="form-group">
+          <text class="label">内容安全</text>
+          <textarea class="textarea tall" value="{{safetyPrompt}}" bindinput="onRulesInput" data-field="safetyPrompt" placeholder="保持PG-13级别..." />
+        </view>
+        <view class="form-group">
+          <text class="label">状态提取指令</text>
+          <textarea class="textarea tall" value="{{stateExtractionPrompt}}" bindinput="onRulesInput" data-field="stateExtractionPrompt" placeholder="状态提取的 JSON 格式指令..." />
+        </view>
+        <view class="form-group">
+          <text class="label">选项生成指令</text>
+          <textarea class="textarea tall" value="{{optionsPrompt}}" bindinput="onRulesInput" data-field="optionsPrompt" placeholder="选项生成规则..." />
+        </view>
+      </block>
+    </view>
+
+    <!-- Opening scene -->
+    <view class="section">
+      <view class="section-title-row" bindtap="onToggleSection" data-key="opening">
+        <text class="section-title">开场场景</text>
+        <text class="chevron">{{openSections.opening ? '▾' : '▸'}}</text>
+      </view>
+      <block wx:if="{{openSections.opening}}">
+        <view class="form-group">
+          <text class="label">开场叙述</text>
+          <textarea class="textarea tall" value="{{narrative}}" bindinput="onRulesInput" data-field="narrative" placeholder="玩家进入世界的第一段叙述..." />
+        </view>
+        <view class="form-group">
+          <text class="label">初始选项</text>
+          <view class="opt-list" wx:if="{{firstOptions.length > 0}}">
+            <view class="opt-item" wx:for="{{firstOptions}}" wx:key="id">
+              <text class="opt-text">{{item.text}}</text>
+              <text class="opt-del" catchtap="onDeleteFirstOption" data-index="{{index}}">✕</text>
+            </view>
+          </view>
+          <view class="opt-add">
+            <input class="input" value="{{firstOptionText}}" bindinput="onFirstOptionText" placeholder="选项文本" />
+            <button class="btn btn-ghost btn-sm" bindtap="onAddFirstOption">添加</button>
+          </view>
+        </view>
+        <view class="form-group">
+          <text class="label">初始玩家状态</text>
+          <view class="init-state">
+            <view class="kv-row" wx:for="{{initialAttrRows}}" wx:key="uid">
+              <text class="init-name">{{item.attrName}}</text>
+              <input class="input init-val" type="number" value="{{item.value}}" bindinput="onInitialAttrInput" data-uid="{{item.uid}}" />
+            </view>
+            <view class="kv-row" wx:if="{{powerLevelOptions.length > 0}}">
+              <text class="init-name">力量等级</text>
+              <picker mode="selector" range="{{powerLevelOptions}}" value="{{initialPowerLevelIndex}}" bindchange="onInitialPowerLevelChange">
+                <view class="picker init-val">{{powerLevelOptions[initialPowerLevelIndex] || '（未设置）'}}</view>
+              </picker>
+            </view>
+          </view>
+        </view>
+        <view class="form-group">
+          <text class="label">初始旗帜</text>
+          <view class="kv-row" wx:for="{{initialFlags}}" wx:key="uid">
+            <input class="input kv-key" value="{{item.key}}" bindinput="onInitialFlagInput" data-uid="{{item.uid}}" data-field="key" placeholder="旗帜名，如：game_started" />
+            <picker mode="selector" range="{{['true', 'false']}}" value="{{item.value === 'true' ? 0 : 1}}" bindchange="onInitialFlagVal" data-uid="{{item.uid}}">
+              <view class="picker kv-val">{{item.value === 'true' ? 'true' : 'false'}}</view>
+            </picker>
+            <text class="kv-del" catchtap="onRemoveInitialFlag" data-uid="{{item.uid}}">✕</text>
+          </view>
+          <button class="btn btn-ghost btn-sm" bindtap="onAddInitialFlag">+ 初始旗帜</button>
+        </view>
+      </block>
+    </view>
+
+    <view class="error" wx:if="{{error}}"><text>{{error}}</text></view>
+    <view class="success" wx:if="{{success}}"><text>{{success}}</text></view>
+
+    <view class="footer-btns">
+      <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+    </view>
+  </block>
+
+  <!-- Attribute form overlay -->
+  <view class="form-overlay" wx:if="{{showAttrForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editingAttr.name ? '编辑' : '新建'}} 属性</text>
+          <text class="seal">录</text>
+        </view>
+        <view class="form-group">
+          <text class="label">名称 *</text>
+          <input class="input" value="{{editingAttr.name}}" bindinput="onAttrInput" data-field="name" placeholder="如：修为" />
+        </view>
+        <view class="form-group">
+          <text class="label">类型</text>
+          <picker mode="selector" range="{{attrTypes}}" value="{{editingAttr.typeIndex}}" bindchange="onAttrTypeChange">
+            <view class="picker">{{editingAttr.type}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">范围 Min</text>
+          <input class="input" type="number" value="{{editingAttr.range.min}}" bindinput="onAttrRangeInput" data-bound="min" />
+        </view>
+        <view class="form-group">
+          <text class="label">范围 Max</text>
+          <input class="input" type="number" value="{{editingAttr.range.max}}" bindinput="onAttrRangeInput" data-bound="max" />
+        </view>
+        <view class="form-group">
+          <text class="label">默认值</text>
+          <input class="input" type="number" value="{{editingAttr.defaultValue}}" bindinput="onAttrInput" data-field="defaultValue" />
+        </view>
+        <view class="form-group" wx:if="{{editingAttr.type === 'enum'}}">
+          <text class="label">枚举值（逗号分隔）</text>
+          <input class="input" value="{{editingAttr.enumValuesText}}" bindinput="onAttrInput" data-field="enumValuesText" />
+        </view>
+        <view class="form-group">
+          <text class="label">说明</text>
+          <textarea class="textarea" value="{{editingAttr.description}}" bindinput="onAttrInput" data-field="description" placeholder="该属性的影响说明..." />
+        </view>
+        <view class="form-group">
+          <text class="label">对玩家可见</text>
+          <switch color="#b0342a" checked="{{editingAttr.visible}}" bindchange="onAttrVisibleChange" />
+        </view>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancelAttr">取消</button>
+          <button class="btn btn-primary" bindtap="onSaveAttr">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

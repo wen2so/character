@@ -1,0 +1,8 @@
+<view class="npc-card">
+  <text class="npc-name">{{name}}</text>
+  <text class="npc-personality" wx:if="{{personality}}">{{personality}}</text>
+  <view class="npc-stats">
+    <text class="stat">好感 {{affection}}</text>
+    <text class="stat">信任 {{trust}}</text>
+  </view>
+</view>

@@ -1,0 +1,28 @@
+services:
+  # 一次性初始化：建表 + 导入预设世界/模型路由（幂等，可反复执行）
+  # 用法：docker compose run --rm init
+  init:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    command: sh -c "pnpm db:ensure && pnpm db:migrate && pnpm db:seed"
+    env_file: server/.env
+    restart: "no"
+    networks:
+      - 1panel-network
+
+  app:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    env_file: server/.env
+    ports:
+      # 只对宿主机内网开放，前端由 OpenResty 反代，不直接暴露公网
+      - "127.0.0.1:5500:5500"
+    restart: unless-stopped
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

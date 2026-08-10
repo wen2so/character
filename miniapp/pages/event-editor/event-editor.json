@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "condition-editor": "/components/condition-editor/condition-editor",
+    "entity-picker": "/components/entity-picker/entity-picker"
+  },
+  "navigationBarTitleText": "编辑事件",
+  "navigationBarBackgroundColor": "#0b0f1a",
+  "navigationBarTextStyle": "white"
+}

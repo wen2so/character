@@ -1,0 +1,63 @@
+<view class="container">
+  <!-- Loading -->
+  <view class="loading" wx:if="{{loading}}">
+    <text>正在加载世界...</text>
+  </view>
+
+  <!-- Error -->
+  <view class="error" wx:elif="{{error && !world}}">
+    <text>{{error}}</text>
+    <button bindtap="onRetryTap" class="retry-btn">重试</button>
+  </view>
+
+  <block wx:else>
+    <view class="world-header">
+      <text class="world-name">{{world.name}}</text>
+      <text class="world-era">{{world.era}}</text>
+    </view>
+    <text class="world-desc">{{world.description}}</text>
+    <view class="world-tags">
+      <text class="tag" wx:for="{{world.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+      <text class="tag tag-fill" wx:if="{{world.isPreset}}">官方</text>
+    </view>
+
+    <!-- 力量体系 -->
+    <view class="section" wx:if="{{world.config.rules.powerSystem}}">
+      <text class="section-title">力量体系 · {{world.config.rules.powerSystem.name || '未知'}}</text>
+      <text class="section-levels">{{world.config.rules.powerSystem.levels.join(' → ')}}</text>
+    </view>
+
+    <!-- 角色创建 -->
+    <view class="section create-section">
+      <text class="section-title">创建你的角色</text>
+
+      <view class="form-item">
+        <text class="label">姓名</text>
+        <input class="input" value="{{pcName}}" bindinput="onNameInput" placeholder="输入角色名" maxlength="12" />
+      </view>
+
+      <view class="form-item">
+        <text class="label">性别</text>
+        <view class="gender-row">
+          <view class="gender-btn {{pcGender === item.value ? 'active' : ''}}"
+                wx:for="{{genderOptions}}" wx:key="value" wx:for-item="item"
+                bindtap="onGenderTap" data-value="{{item.value}}">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="label">身世背景</text>
+        <textarea class="textarea" value="{{pcBackground}}" bindinput="onBackgroundInput"
+                  placeholder="可选，例如：出身寒门，自幼父母双亡，被镇上药铺掌柜收养……" maxlength="200" />
+      </view>
+
+      <button class="btn btn-primary start-btn" bindtap="onStartTap" disabled="{{starting}}">
+        {{starting ? '正在进入世界...' : '开始游戏'}}
+      </button>
+
+      <view class="error-inline" wx:if="{{error}}">
+        <text>{{error}}</text>
+      </view>
+    </view>
+  </block>
+</view>

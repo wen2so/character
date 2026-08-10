@@ -1,0 +1,168 @@
+.cond-editor {
+  width: 100%;
+}
+
+.cond-empty {
+  padding: 28rpx 24rpx;
+  border: 2rpx dashed #3a4460;
+  border-radius: 12rpx;
+  color: #8b94ad;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.cond-row {
+  position: relative;
+}
+
+.cond-node {
+  margin: 8rpx 0;
+}
+
+.cond-node-main,
+.cond-leaf-main {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #151a2c;
+  border: 2rpx solid #232c47;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+}
+
+.cond-tag {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #fff;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+}
+
+.tag-group {
+  background: #4a3f1f;
+  color: #e8c87a;
+}
+
+.tag-not {
+  background: #3a2a1f;
+  color: #e8a07a;
+}
+
+.cond-summary {
+  flex: 1;
+  font-size: 26rpx;
+  color: #c8cfe0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cond-chevron {
+  flex-shrink: 0;
+  color: #8b94ad;
+  font-size: 26rpx;
+  padding: 0 8rpx;
+}
+
+.cond-del {
+  flex-shrink: 0;
+  color: #b0342a;
+  font-size: 28rpx;
+  padding: 4rpx 10rpx;
+}
+
+.cond-add-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  padding: 12rpx 0 4rpx 0;
+}
+
+.cond-add {
+  font-size: 24rpx;
+  color: #d3a95f;
+  border: 2rpx solid #4a3f1f;
+  border-radius: 8rpx;
+  padding: 6rpx 16rpx;
+}
+
+.cond-children {
+  border-left: 2rpx solid #232c47;
+  margin-left: 16rpx;
+  padding-left: 16rpx;
+}
+
+/* leaf */
+.cond-leaf {
+  margin: 8rpx 0;
+}
+
+.cond-type {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #d3a95f;
+  border: 2rpx solid #4a3f1f;
+  border-radius: 8rpx;
+  padding: 4rpx 14rpx;
+}
+
+.cond-fields {
+  background: #12172a;
+  border: 2rpx solid #1e2742;
+  border-radius: 12rpx;
+  margin: 8rpx 0 8rpx 24rpx;
+  padding: 16rpx 20rpx;
+}
+
+.cond-field {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 12rpx 0;
+}
+
+.cond-label {
+  flex-shrink: 0;
+  width: 100rpx;
+  font-size: 24rpx;
+  color: #8b94ad;
+}
+
+.cond-picker {
+  min-width: 160rpx;
+  font-size: 26rpx;
+  color: #c8cfe0;
+  background: #1c2338;
+  border: 2rpx solid #232c47;
+  border-radius: 8rpx;
+  padding: 10rpx 20rpx;
+  text-align: center;
+}
+
+.cond-picker.missing {
+  color: #e8a07a;
+  border-color: #6b3a2a;
+}
+
+.cond-input {
+  flex: 1;
+  font-size: 26rpx;
+  color: #c8cfe0;
+  background: #1c2338;
+  border: 2rpx solid #232c47;
+  border-radius: 8rpx;
+  padding: 10rpx 16rpx;
+  min-width: 0;
+}
+
+.cond-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 8rpx;
+}
+
+.cond-root-del {
+  margin-top: 16rpx;
+  text-align: right;
+}

@@ -1,0 +1,65 @@
+<view class="container">
+  <!-- Brand head -->
+  <view class="home-head">
+    <text class="seal">演</text>
+    <view class="texts">
+      <text class="home-title">三生执笔</text>
+      <text class="home-sub">AI 交互叙事 · 你的仙途，由你执笔</text>
+    </view>
+  </view>
+
+  <!-- Continue playing -->
+  <view class="continue-section" wx:if="{{continueInstance}}">
+    <view class="continue-card" hover-class="card-hover" bindtap="onContinueTap">
+      <text class="continue-vlabel">续</text>
+      <view class="continue-body">
+        <view>
+          <text class="continue-label">继续游戏</text>
+          <text class="continue-name">{{continueInstance.worldName}}</text>
+        </view>
+        <view class="prog-bar"><i></i></view>
+      </view>
+      <text class="continue-cta">入局</text>
+    </view>
+  </view>
+
+  <!-- World list -->
+  <view class="section-header">
+    <text class="section-title">发现世界</text>
+    <view class="header-line"></view>
+    <view class="creator-entry" wx:if="{{isCreator}}" bindtap="onCreatorTap">
+      <text>创作者中心</text>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>正在加载...</text>
+  </view>
+
+  <view class="error" wx:elif="{{error}}">
+    <text>{{error}}</text>
+    <button bindtap="loadWorlds" class="btn btn-ghost retry-btn">重试</button>
+  </view>
+
+  <view class="empty" wx:elif="{{worlds.length === 0}}">
+    <text class="empty-symbol">卷</text>
+    <text class="empty-text">暂无世界</text>
+    <text class="empty-hint">还没有可探索的世界，敬请期待</text>
+  </view>
+
+  <view class="world-list" wx:else>
+    <view class="world-card" hover-class="card-hover" style="animation-delay: {{index * 60}}ms"
+          wx:for="{{worlds}}" wx:key="id" bindtap="onWorldTap" data-id="{{item.id}}">
+      <view class="world-card-header">
+        <text class="world-name">{{item.name}}</text>
+        <text class="world-era">{{item.era}}</text>
+      </view>
+      <text class="world-desc">{{item.description}}</text>
+      <view class="world-tags">
+        <text class="tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+        <text class="tag tag-preset" wx:if="{{item.isPreset}}">官方</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,23 @@
+# 依赖
+**/node_modules
+**/dist
+*.tsbuildinfo
+
+# 环境与密钥
+.env
+.env.*
+**/.env
+
+# 小程序（不需要打进后端镜像）
+miniapp/
+
+# 部署相关
+deploy/
+
+# IDE / 系统
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+*.log

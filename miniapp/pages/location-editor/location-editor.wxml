@@ -1,0 +1,79 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">地点管理</text>
+    <text class="seal">录</text>
+  </view>
+
+  <view class="search-bar">
+    <input class="input search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索地点名称或描述…" />
+  </view>
+  <view class="list">
+    <view class="card loc-card" wx:for="{{filteredLocations}}" wx:key="id">
+      <view class="loc-main" bindtap="onEdit" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+        <text class="card-name">{{item.name || '(未命名)'}}</text>
+        <text class="card-desc">{{item.description || item.atmosphere || '-'}}</text>
+        <text class="card-meta" wx:if="{{item.hidden}}">隐藏地点</text>
+      </view>
+      <view class="npc-actions">
+        <button class="btn btn-ghost btn-sm" catchtap="onDuplicate" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+        <button class="btn btn-danger btn-sm loc-del" catchtap="onDelete" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.name}}">删除</button>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{filteredLocations.length === 0 && locations.length > 0}}">
+      <text class="empty-text">没有匹配「{{keyword}}」的地点</text>
+    </view>
+  </view>
+
+  <button class="add-btn" bindtap="onAdd">+ 添加地点</button>
+
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editing.name ? '编辑' : '新建'}} 地点</text>
+          <text class="seal">录</text>
+        </view>
+        <view class="form-group">
+          <text class="label">名称 *</text>
+          <input class="input" value="{{editing.name}}" bindinput="onFieldInput" data-field="editing.name" placeholder="地点名称" />
+        </view>
+        <view class="form-group">
+          <text class="label">描述</text>
+          <textarea class="textarea" value="{{editing.description}}" bindinput="onFieldInput" data-field="editing.description" placeholder="地点描述" />
+        </view>
+        <view class="form-group">
+          <text class="label">氛围</text>
+          <input class="input" value="{{editing.atmosphere}}" bindinput="onFieldInput" data-field="editing.atmosphere" placeholder="庄严肃穆 / 阴森恐怖 / ..." />
+        </view>
+        <view class="form-group">
+          <text class="label">相邻地点</text>
+          <entity-picker options="{{locationOptions}}" value="{{connected}}" placeholder="选择相邻地点…" bind:change="onConnectedChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">在场 NPC</text>
+          <entity-picker options="{{npcOptions}}" value="{{npcsPresent}}" placeholder="选择在场 NPC…" bind:change="onNpcsChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">可行动作（逗号分隔）</text>
+          <input class="input" value="{{actionsText}}" bindinput="onFieldInput" data-field="actionsText" placeholder="探索, 交谈, 采集" />
+        </view>
+        <view class="form-group">
+          <text class="label">可能触发的事件</text>
+          <entity-picker options="{{eventOptions}}" value="{{events}}" placeholder="选择事件…" bind:change="onEventsChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">隐藏地点</text>
+          <switch color="#b0342a" checked="{{editing.hidden}}" bindchange="onHiddenToggle" />
+        </view>
+        <view class="form-group">
+          <text class="label">揭示条件（可选）</text>
+          <condition-editor value="{{revealCondition}}" sources="{{conditionSources}}" placeholder="暂无条件，点击添加" bind:change="onConditionChange" />
+        </view>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

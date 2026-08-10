@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/play/play",
+    "pages/saves/saves",
+    "pages/creator/creator",
+    "pages/model-routes/model-routes",
+    "pages/world-editor/world-editor",
+    "pages/rules-editor/rules-editor",
+    "pages/world-detail/world-detail",
+    "pages/npc-editor/npc-editor",
+    "pages/location-editor/location-editor",
+    "pages/quest-editor/quest-editor",
+    "pages/item-editor/item-editor",
+    "pages/event-editor/event-editor",
+    "pages/story-editor/story-editor",
+    "pages/settings/settings",
+    "pages/login/login"
+  ],
+  "window": {
+    "navigationBarTitleText": "三生执笔",
+    "navigationBarBackgroundColor": "#0b0f1a",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0b0f1a"
+  },
+  "tabBar": {
+    "color": "#565f75",
+    "selectedColor": "#d3a95f",
+    "backgroundColor": "#0b0f1a",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "发现", "iconPath": "images/tab-discover.png", "selectedIconPath": "images/tab-discover-active.png" },
+      { "pagePath": "pages/saves/saves", "text": "存档", "iconPath": "images/tab-saves.png", "selectedIconPath": "images/tab-saves-active.png" },
+      { "pagePath": "pages/settings/settings", "text": "我的", "iconPath": "images/tab-settings.png", "selectedIconPath": "images/tab-settings-active.png" }
+    ]
+  },
+  "networkTimeout": {
+    "request": 120000,
+    "connectSocket": 120000,
+    "uploadFile": 120000,
+    "downloadFile": 120000
+  }
+}

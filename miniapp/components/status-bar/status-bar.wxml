@@ -1,0 +1,7 @@
+<view class="status-bar">
+  <text class="status-item power" wx:if="{{powerLevel}}">{{powerLevel}}</text>
+  <text class="status-item" wx:for="{{Object.keys(attributes)}}" wx:key="*this">
+    {{item}}: {{attributes[item]}}
+  </text>
+  <text class="status-item location" wx:if="{{location}}">📍 {{location}}</text>
+</view>

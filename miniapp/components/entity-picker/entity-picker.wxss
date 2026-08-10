@@ -1,0 +1,51 @@
+.entity-picker { width: 100%; }
+
+.ep-chips { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 12rpx; }
+
+.ep-chip {
+  display: flex; align-items: center; gap: 8rpx;
+  background: #1c2338;
+  border: 2rpx solid #3a4460;
+  border-radius: 24rpx;
+  padding: 6rpx 18rpx;
+}
+
+.ep-chip.missing {
+  border-color: #6b3a2a;
+}
+
+.ep-chip-name { font-size: 24rpx; color: #c8cfe0; }
+
+.ep-chip-del { color: #8b94ad; font-size: 22rpx; padding: 0 4rpx; }
+
+.ep-add {
+  display: inline-block;
+  font-size: 24rpx;
+  color: #d3a95f;
+  border: 2rpx solid #4a3f1f;
+  border-radius: 8rpx;
+  padding: 8rpx 20rpx;
+}
+
+.ep-list {
+  margin-top: 12rpx;
+  background: #151a2c;
+  border: 2rpx solid #232c47;
+  border-radius: 12rpx;
+  padding: 8rpx 0;
+  max-height: 400rpx;
+  overflow-y: auto;
+}
+
+.ep-empty { font-size: 24rpx; color: #8b94ad; padding: 20rpx; text-align: center; }
+
+.ep-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16rpx 24rpx;
+  font-size: 26rpx;
+  color: #c8cfe0;
+}
+
+.ep-item.selected { color: #d3a95f; }
+
+.ep-check { color: #d3a95f; }

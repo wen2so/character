@@ -1,0 +1,57 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">{{mode === 'create' ? '创建世界' : '编辑世界'}}</text>
+    <text class="seal">{{mode === 'create' ? '创' : '录'}}</text>
+  </view>
+
+  <!-- Basic info -->
+  <view class="section">
+    <text class="section-title">基本信息</text>
+    <view class="form-group">
+      <text class="label">名称 *</text>
+      <input class="input" value="{{name}}" bindinput="onNameInput" placeholder="给你的世界取个名字" />
+    </view>
+    <view class="form-group">
+      <text class="label">简介</text>
+      <textarea class="textarea" value="{{description}}" bindinput="onDescInput" placeholder="简单描述这个世界..." />
+    </view>
+    <view class="form-group">
+      <text class="label">时代背景</text>
+      <input class="input" value="{{era}}" bindinput="onEraInput" placeholder="如：上古仙侠时代" />
+    </view>
+    <view class="form-group">
+      <text class="label">标签（逗号分隔）</text>
+      <input class="input" value="{{tags}}" bindinput="onTagsInput" placeholder="修仙, 宗门, 冒险" />
+    </view>
+  </view>
+
+  <!-- Quick actions (edit mode) -->
+  <view class="section" wx:if="{{mode === 'edit'}}">
+    <text class="section-title">编辑内容</text>
+    <view class="action-btns">
+      <button class="action-btn" bindtap="onEditRules">规则与属性</button>
+      <button class="action-btn" bindtap="onEditNpcs">NPC</button>
+      <button class="action-btn" bindtap="onEditLocations">地点</button>
+      <button class="action-btn" bindtap="onEditQuests">任务</button>
+      <button class="action-btn" bindtap="onEditItems">物品</button>
+      <button class="action-btn" bindtap="onEditEvents">事件</button>
+      <button class="action-btn" bindtap="onEditStory">章节与结局</button>
+    </view>
+    <view class="content-summary" wx:if="{{config}}">
+      <text>NPC {{npcCount}} · 地点 {{locCount}} · 任务 {{questCount}} · 物品 {{itemCount}} · 事件 {{eventCount}} · 章节 {{chapterCount}} · 结局 {{endingCount}}</text>
+    </view>
+  </view>
+
+  <!-- Status -->
+  <view class="error" wx:if="{{error}}"><text>{{error}}</text></view>
+  <view class="success" wx:if="{{success}}"><text>{{success}}</text></view>
+
+  <!-- Action buttons -->
+  <view class="footer-btns">
+    <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">
+      {{mode === 'create' ? '创建世界' : '保存修改'}}
+    </button>
+    <button class="btn btn-ghost" bindtap="onPublish" wx:if="{{mode === 'edit' && !isPublished}}">发布世界</button>
+    <button class="btn btn-ghost" bindtap="onUnpublish" wx:if="{{mode === 'edit' && isPublished}}">取消发布</button>
+  </view>
+</view>

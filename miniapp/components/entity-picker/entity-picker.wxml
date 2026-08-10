@@ -1,0 +1,20 @@
+<view class="entity-picker">
+  <view class="ep-chips" wx:if="{{chips.length > 0}}">
+    <view class="ep-chip {{item.missing ? 'missing' : ''}}" wx:for="{{chips}}" wx:key="id">
+      <text class="ep-chip-name">{{item.name}}</text>
+      <text class="ep-chip-del" catchtap="onRemoveChip" data-id="{{item.id}}">✕</text>
+    </view>
+  </view>
+  <view class="ep-add" bindtap="onToggleList">
+    <text>{{chips.length === 0 ? placeholder : (showList ? '收起' : '修改')}}</text>
+  </view>
+
+  <view class="ep-list" wx:if="{{showList}}">
+    <view wx:if="{{options.length === 0}}" class="ep-empty">暂无可选内容（请先在其他编辑页创建）</view>
+    <view class="ep-item {{selectedIds.indexOf(item.id) >= 0 ? 'selected' : ''}}"
+          wx:for="{{options}}" wx:key="id" bindtap="onPick" data-id="{{item.id}}">
+      <text>{{item.name || item.id}}</text>
+      <text class="ep-check" wx:if="{{selectedIds.indexOf(item.id) >= 0}}">✓</text>
+    </view>
+  </view>
+</view>

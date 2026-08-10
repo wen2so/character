@@ -1,0 +1,148 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">NPC 管理</text>
+    <text class="seal">录</text>
+  </view>
+
+  <!-- NPC List -->
+  <view class="search-bar">
+    <input class="input search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索 NPC 名称或性格…" />
+  </view>
+  <view class="npc-list">
+    <view class="card npc-card" wx:for="{{filteredNpcs}}" wx:key="id">
+      <view class="npc-main" bindtap="onEditNpc" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+        <text class="npc-name">{{item.name || '(未命名)'}}</text>
+        <text class="npc-desc">{{item.persona.personality || '-'}}</text>
+      </view>
+      <view class="npc-actions">
+        <button class="btn btn-ghost btn-sm" catchtap="onDuplicateNpc" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+        <button class="btn btn-danger btn-sm npc-del" catchtap="onDeleteNpc" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.name}}">删除</button>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{filteredNpcs.length === 0 && npcs.length > 0}}">
+      <text class="empty-text">没有匹配「{{keyword}}」的 NPC</text>
+    </view>
+  </view>
+
+  <button class="add-btn" bindtap="onAddNpc">+ 添加 NPC</button>
+
+  <!-- Edit Form -->
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editingNpc.id ? '编辑' : '新建'}} NPC</text>
+          <text class="seal">录</text>
+        </view>
+
+        <view class="form-group">
+          <text class="label">名称 *</text>
+          <input class="input" value="{{editingNpc.name}}" bindinput="onFieldInput" data-field="editingNpc.name" placeholder="角色名称" />
+        </view>
+        <view class="form-group">
+          <text class="label">别名（逗号分隔）</text>
+          <input class="input" value="{{aliasesText}}" bindinput="onFieldInput" data-field="aliasesText" placeholder="别名1, 别名2" />
+        </view>
+        <view class="form-group">
+          <text class="label">性别</text>
+          <picker mode="selector" range="{{genderLabels}}" value="{{genderLabels.indexOf(editingNpc.gender) < 0 ? 2 : genderLabels.indexOf(editingNpc.gender)}}" bindchange="onGenderChange">
+            <view class="picker">{{editingNpc.gender}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">年龄</text>
+          <input class="input" value="{{editingNpc.age}}" bindinput="onFieldInput" data-field="editingNpc.age" placeholder="如：十八岁" />
+        </view>
+        <view class="form-group">
+          <text class="label">外貌</text>
+          <textarea class="textarea" value="{{editingNpc.appearance}}" bindinput="onFieldInput" data-field="editingNpc.appearance" placeholder="外貌描写..." />
+        </view>
+        <view class="form-group">
+          <text class="label">性格</text>
+          <textarea class="textarea" value="{{editingNpc.persona.personality}}" bindinput="onFieldInput" data-field="editingNpc.persona.personality" placeholder="核心性格特征" />
+        </view>
+        <view class="form-group">
+          <text class="label">目标（逗号分隔）</text>
+          <input class="input" value="{{goalsText}}" bindinput="onFieldInput" data-field="goalsText" placeholder="短期和长期目标" />
+        </view>
+        <view class="form-group">
+          <text class="label">秘密（逗号分隔）</text>
+          <input class="input" value="{{secretsText}}" bindinput="onFieldInput" data-field="secretsText" placeholder="隐藏的秘密" />
+        </view>
+        <view class="form-group">
+          <text class="label">价值观（逗号分隔）</text>
+          <input class="input" value="{{valuesText}}" bindinput="onFieldInput" data-field="valuesText" placeholder="如：忠义, 亲情" />
+        </view>
+        <view class="form-group">
+          <text class="label">恐惧（逗号分隔）</text>
+          <input class="input" value="{{fearsText}}" bindinput="onFieldInput" data-field="fearsText" placeholder="如：背叛, 失败" />
+        </view>
+        <view class="form-group">
+          <text class="label">怪癖（逗号分隔）</text>
+          <input class="input" value="{{quirksText}}" bindinput="onFieldInput" data-field="quirksText" placeholder="如：爱喝茶" />
+        </view>
+        <view class="form-group">
+          <text class="label">说话风格</text>
+          <textarea class="textarea" value="{{editingNpc.behavior.speakingStyle}}" bindinput="onFieldInput" data-field="editingNpc.behavior.speakingStyle" placeholder="角色说话的方式" />
+        </view>
+        <view class="form-group">
+          <text class="label">禁忌话题（逗号分隔）</text>
+          <input class="input" value="{{tabooTopicsText}}" bindinput="onFieldInput" data-field="tabooTopicsText" placeholder="如：身世, 过去" />
+        </view>
+        <view class="form-group">
+          <text class="label">决策规则（逗号分隔）</text>
+          <input class="input" value="{{decisionRulesText}}" bindinput="onFieldInput" data-field="decisionRulesText" placeholder="如：绝不背叛同门" />
+        </view>
+        <view class="form-group">
+          <text class="label">情绪触发器（触发词 → 反应）</text>
+          <view class="kv-row" wx:for="{{emotionalTriggers}}" wx:key="uid">
+            <input class="input kv-key" value="{{item.key}}" bindinput="onTriggerInput" data-uid="{{item.uid}}" data-field="key" placeholder="触发词，如：家人" />
+            <input class="input kv-val" value="{{item.value}}" bindinput="onTriggerInput" data-uid="{{item.uid}}" data-field="value" placeholder="反应，如：会愤怒" />
+            <text class="kv-del" catchtap="onRemoveTrigger" data-uid="{{item.uid}}">✕</text>
+          </view>
+          <button class="btn btn-ghost btn-sm" bindtap="onAddTrigger">+ 情绪触发器</button>
+        </view>
+        <view class="form-group">
+          <text class="label">记忆</text>
+          <view class="switch-row">
+            <text class="switch-label">启用记忆</text>
+            <switch color="#b0342a" checked="{{editingNpc.memory.enabled}}" bindchange="onMemoryToggle" />
+          </view>
+          <input class="input" type="number" value="{{editingNpc.memory.capacity}}" bindinput="onCapacityInput" placeholder="记忆条数上限" />
+        </view>
+        <view class="form-group">
+          <text class="label">初始地点</text>
+          <entity-picker options="{{locationOptions}}" value="{{startingLocation}}" single placeholder="选择初始地点…" bind:change="onStartingLocationChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">初始关系</text>
+          <view class="rel-list">
+            <view class="rel-card" wx:for="{{relationships}}" wx:key="uid">
+              <view class="kv-row">
+                <picker mode="selector" range="{{targetNames}}" value="{{item.relIndex}}" bindchange="onRelTargetPick" data-uid="{{item.uid}}">
+                  <view class="picker kv-key">{{item.targetId ? targetNames[item.relIndex] : '选择对象…'}}</view>
+                </picker>
+                <text class="kv-del" catchtap="onRemoveRel" data-uid="{{item.uid}}">✕</text>
+              </view>
+              <view class="kv-row">
+                <text class="rel-dim">好感</text>
+                <input class="input" type="number" value="{{item.affection}}" bindinput="onRelInput" data-uid="{{item.uid}}" data-field="affection" />
+                <text class="rel-dim">信任</text>
+                <input class="input" type="number" value="{{item.trust}}" bindinput="onRelInput" data-uid="{{item.uid}}" data-field="trust" />
+                <text class="rel-dim">敌意</text>
+                <input class="input" type="number" value="{{item.hostility}}" bindinput="onRelInput" data-uid="{{item.uid}}" data-field="hostility" />
+              </view>
+              <input class="input" value="{{item.description}}" bindinput="onRelInput" data-uid="{{item.uid}}" data-field="description" placeholder="关系描述，如：初见" />
+            </view>
+          </view>
+          <button class="btn btn-ghost btn-sm" bindtap="onAddRel">+ 初始关系</button>
+        </view>
+
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSaveNpc" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

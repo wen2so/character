@@ -1,0 +1,109 @@
+<view class="cond-editor">
+  <view wx:if="{{!tree}}" class="cond-empty" bindtap="onAddRoot">
+    <text>{{placeholder}}</text>
+  </view>
+
+  <view wx:else>
+    <view class="cond-row" wx:for="{{rows}}" wx:key="uid" wx:for-item="row"
+          style="padding-left: {{row.depth * 24}}rpx">
+      <!-- 容器/非：摘要 + 展开 + 删除 -->
+      <view wx:if="{{row.kind !== 'leaf'}}" class="cond-node">
+        <view class="cond-node-main">
+          <text class="cond-tag {{row.type === 'not' ? 'tag-not' : 'tag-group'}}">{{row.type === 'not' ? '非' : (row.type === 'and' ? '且' : '或')}}</text>
+          <text class="cond-summary">{{row.summary}}</text>
+          <text class="cond-chevron" catchtap="onToggleExpand" data-uid="{{row.uid}}">{{row.expanded ? '▾' : '▸'}}</text>
+        </view>
+        <view wx:if="{{row.expanded}}" class="cond-children">
+          <view wx:if="{{row.type !== 'not'}}" class="cond-add-bar">
+            <text class="cond-add" catchtap="onAddChild" data-uid="{{row.uid}}" data-type="attribute">+ 属性</text>
+            <text class="cond-add" catchtap="onAddChild" data-uid="{{row.uid}}" data-type="flag">+ 旗帜</text>
+            <text class="cond-add" catchtap="onAddChild" data-uid="{{row.uid}}" data-type="and">+ 且组</text>
+            <text class="cond-add" catchtap="onAddChild" data-uid="{{row.uid}}" data-type="or">+ 或组</text>
+            <text class="cond-add" catchtap="onAddChild" data-uid="{{row.uid}}" data-type="not">+ 非</text>
+          </view>
+          <view wx:else class="cond-add-bar">
+            <text class="cond-add" catchtap="onAddChild" data-uid="{{row.uid}}" data-type="attribute">+ 添加条件</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 叶节点：类型 + 摘要 + 删除 -->
+      <view wx:else class="cond-leaf">
+        <view class="cond-leaf-main">
+          <picker mode="selector" range="{{typeOptions}}" value="{{row.typeIndex}}" bindchange="onTypeChange" data-uid="{{row.uid}}">
+            <view class="cond-type">{{row.typeLabel}}</view>
+          </picker>
+          <text class="cond-summary">{{row.summary}}</text>
+          <text class="cond-chevron" catchtap="onToggleExpand" data-uid="{{row.uid}}">{{row.expanded ? '▾' : '▸'}}</text>
+          <text class="cond-del" catchtap="onRemove" data-uid="{{row.uid}}">✕</text>
+        </view>
+
+        <!-- 展开的字段编辑器 -->
+        <view wx:if="{{row.expanded}}" class="cond-fields">
+          <!-- 引用选择器（属性/NPC/道具/任务/地点/章节/等级） -->
+          <view class="cond-field" wx:if="{{row.refOptions}}">
+            <text class="cond-label">{{row.refLabel}}</text>
+            <picker mode="selector" range="{{row.refOptions}}" value="{{row.refIndex}}" bindchange="onRefPick" data-uid="{{row.uid}}">
+              <view class="cond-picker {{row.refMissing ? 'missing' : ''}}">
+                {{row.refCustom ? (row.refText || CUSTOM_LABEL) : row.refOptions[row.refIndex]}}
+              </view>
+            </picker>
+            <view wx:if="{{row.refCustom}}" class="cond-custom-row">
+              <input class="cond-input" value="{{row.refText}}" bindinput="onRefCustomInput" data-uid="{{row.uid}}" placeholder="输入 ID 或名称" />
+            </view>
+          </view>
+
+          <!-- attribute / relationship：运算符 + 数值 -->
+          <view class="cond-field" wx:if="{{row.opOptions}}">
+            <text class="cond-label">比较</text>
+            <picker mode="selector" range="{{row.opOptions}}" value="{{row.opIndex}}" bindchange="onOpPick" data-uid="{{row.uid}}">
+              <view class="cond-picker">{{row.opOptions[row.opIndex]}}</view>
+            </picker>
+            <input class="cond-input" type="number" value="{{row.valueText}}" bindinput="onValueInput" data-uid="{{row.uid}}" />
+          </view>
+
+          <!-- relationship：维度 -->
+          <view class="cond-field" wx:if="{{row.dimOptions}}">
+            <text class="cond-label">维度</text>
+            <picker mode="selector" range="{{row.dimOptions}}" value="{{row.dimIndex}}" bindchange="onDimPick" data-uid="{{row.uid}}">
+              <view class="cond-picker">{{row.dimOptions[row.dimIndex]}}</view>
+            </picker>
+          </view>
+
+          <!-- has_item：数量 -->
+          <view class="cond-field" wx:if="{{row.type === 'has_item'}}">
+            <text class="cond-label">数量</text>
+            <input class="cond-input" type="number" value="{{row.countText}}" bindinput="onCountInput" data-uid="{{row.uid}}" />
+          </view>
+
+          <!-- flag -->
+          <view class="cond-field" wx:if="{{row.type === 'flag'}}">
+            <text class="cond-label">旗帜名</text>
+            <input class="cond-input" value="{{row.flagIdText}}" bindinput="onFlagIdInput" data-uid="{{row.uid}}" placeholder="如：met_elder" />
+          </view>
+          <view class="cond-field" wx:if="{{row.type === 'flag'}}">
+            <text class="cond-label">值</text>
+            <picker mode="selector" range="{{flagValOptions}}" value="{{row.flagValIndex}}" bindchange="onFlagValPick" data-uid="{{row.uid}}">
+              <view class="cond-picker">{{flagValOptions[row.flagValIndex]}}</view>
+            </picker>
+            <input wx:if="{{row.flagValIsString}}" class="cond-input" value="{{row.flagValText}}" bindinput="onFlagValTextInput" data-uid="{{row.uid}}" placeholder="文本值" />
+          </view>
+
+          <!-- quest_status：状态 + 阶段 -->
+          <view class="cond-field" wx:if="{{row.statusOptions}}">
+            <text class="cond-label">状态</text>
+            <picker mode="selector" range="{{row.statusOptions}}" value="{{row.statusIndex}}" bindchange="onStatusPick" data-uid="{{row.uid}}">
+              <view class="cond-picker">{{row.statusOptions[row.statusIndex]}}</view>
+            </picker>
+            <input class="cond-input" type="number" value="{{row.stageText}}" bindinput="onStageInput" data-uid="{{row.uid}}" placeholder="阶段(可选)" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 根为叶节点时在底部提供删除 -->
+    <view class="cond-root-del" wx:if="{{rows.length === 1 && rows[0].kind === 'leaf'}}">
+      <text class="cond-del" catchtap="onRemove" data-uid="0">清空条件</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,8 @@
+.option-panel { display: flex; flex-direction: column; gap: 16rpx; }
+.option-btn {
+  background: #16213e; border: 1px solid #2a2a4a; border-radius: 12rpx;
+  padding: 16rpx 24rpx; display: flex; flex-direction: column;
+}
+.option-btn:active { border-color: #e0a96d; background: #2a1f3d; }
+.option-text { font-size: 28rpx; font-weight: 500; color: #e8e8f0; }
+.option-hint { font-size: 22rpx; color: #8b8ba0; margin-top: 4rpx; }

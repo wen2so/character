@@ -1,0 +1,114 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">事件管理</text>
+    <text class="seal">录</text>
+  </view>
+
+  <view class="search-bar">
+    <input class="input search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索事件名称或叙述…" />
+  </view>
+  <view class="list">
+    <view class="card evt-card" wx:for="{{filteredEvents}}" wx:key="id">
+      <view class="evt-main" bindtap="onEdit" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+        <text class="card-name">{{item.name || '(未命名)'}}</text>
+        <text class="card-desc">{{item.narrative || '-'}}</text>
+        <text class="card-meta">{{eventLabels[eventTypes.indexOf(item.type)] || '随机'}}</text>
+      </view>
+      <view class="npc-actions">
+        <button class="btn btn-ghost btn-sm" catchtap="onDuplicate" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+        <button class="btn btn-danger btn-sm evt-del" catchtap="onDelete" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.name}}">删除</button>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{filteredEvents.length === 0 && events.length > 0}}">
+      <text class="empty-text">没有匹配「{{keyword}}」的事件</text>
+    </view>
+  </view>
+
+  <button class="add-btn" bindtap="onAdd">+ 添加事件</button>
+
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editing.name ? '编辑' : '新建'}} 事件</text>
+          <text class="seal">录</text>
+        </view>
+        <view class="form-group">
+          <text class="label">名称 *</text>
+          <input class="input" value="{{editing.name}}" bindinput="onFieldInput" data-field="editing.name" placeholder="事件名称" />
+        </view>
+        <view class="form-group">
+          <text class="label">触发类型</text>
+          <picker mode="selector" range="{{eventLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
+            <view class="picker">{{eventLabels[typeIndex]}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">触发条件</text>
+          <condition-editor value="{{triggerCondition}}" sources="{{conditionSources}}" placeholder="暂无条件（仅按地点/重复规则触发）" bind:change="onTriggerConditionChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">发生地点（不选则不限地点）</text>
+          <entity-picker options="{{locationOptions}}" value="{{locations}}" placeholder="选择发生地点…" bind:change="onLocationsChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">事件叙述</text>
+          <textarea class="textarea" value="{{editing.narrative}}" bindinput="onFieldInput" data-field="editing.narrative" placeholder="事件发生时呈现给玩家的叙述..." />
+        </view>
+        <view class="form-group">
+          <text class="label">选项</text>
+          <view class="choice-list">
+            <view class="choice-card" wx:for="{{choices}}" wx:key="uid" wx:for-item="choice">
+              <view class="choice-head">
+                <text class="choice-id">{{choice.id || '(新选项)'}}</text>
+                <text class="kv-del" catchtap="onRemoveChoice" data-uid="{{choice.uid}}">✕ 删除</text>
+              </view>
+              <input class="input" value="{{choice.text}}" bindinput="onChoiceInput" data-uid="{{choice.uid}}" data-field="text" placeholder="选项文本" />
+              <view class="sub-label">可选条件（不填则始终可用）</view>
+              <condition-editor value="{{choice.condition}}" sources="{{conditionSources}}" placeholder="暂无条件" bind:change="onChoiceConditionChange" data-uid="{{choice.uid}}" />
+
+              <view class="sub-label">结果</view>
+              <view class="outcome-card" wx:for="{{choice.outcomes}}" wx:key="uid" wx:for-item="outcome" wx:for-index="oi">
+                <view class="outcome-head">
+                  <text class="outcome-id">结果 {{oi + 1}}</text>
+                  <text class="kv-del" catchtap="onRemoveOutcome" data-uid="{{outcome.uid}}" data-cuid="{{choice.uid}}">✕</text>
+                </view>
+                <textarea class="textarea" value="{{outcome.narrative}}" bindinput="onOutcomeInput" data-uid="{{outcome.uid}}" data-cuid="{{choice.uid}}" data-field="narrative" placeholder="选择后的叙述" />
+                <view class="sub-label">属性变化（键=属性 ID）</view>
+                <view class="kv-row" wx:for="{{outcome.stateChanges}}" wx:key="uid" wx:for-item="sc">
+                  <input class="input kv-key" value="{{sc.attr}}" bindinput="onStateChangeInput" data-uid="{{sc.uid}}" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}" data-field="attr" placeholder="属性 ID" />
+                  <input class="input kv-val" type="number" value="{{sc.value}}" bindinput="onStateChangeInput" data-uid="{{sc.uid}}" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}" data-field="value" />
+                  <text class="kv-del" catchtap="onRemoveStateChange" data-uid="{{sc.uid}}" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}">✕</text>
+                </view>
+                <button class="btn btn-ghost btn-sm" catchtap="onAddStateChange" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}">+ 属性变化</button>
+                <view class="sub-label">旗帜变化</view>
+                <view class="kv-row" wx:for="{{outcome.flagChanges}}" wx:key="uid" wx:for-item="fc">
+                  <input class="input kv-key" value="{{fc.flag}}" bindinput="onFlagChangeInput" data-uid="{{fc.uid}}" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}" data-field="flag" placeholder="旗帜名" />
+                  <picker mode="selector" range="{{['true', 'false']}}" value="{{fc.value === 'true' ? 0 : 1}}" bindchange="onFlagChangeVal" data-uid="{{fc.uid}}" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}">
+                    <view class="picker kv-val">{{fc.value === 'true' ? 'true' : 'false'}}</view>
+                  </picker>
+                  <text class="kv-del" catchtap="onRemoveFlagChange" data-uid="{{fc.uid}}" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}">✕</text>
+                </view>
+                <button class="btn btn-ghost btn-sm" catchtap="onAddFlagChange" data-ocuid="{{outcome.uid}}" data-cuid="{{choice.uid}}">+ 旗帜变化</button>
+              </view>
+              <button class="btn btn-ghost btn-sm" catchtap="onAddOutcome" data-cuid="{{choice.uid}}">+ 结果</button>
+            </view>
+          </view>
+          <button class="btn btn-ghost btn-sm" bindtap="onAddChoice">+ 添加选项</button>
+        </view>
+        <view class="form-group">
+          <text class="label">可重复触发</text>
+          <switch color="#b0342a" checked="{{editing.repeatable}}" bindchange="onRepeatableChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">冷却回合数</text>
+          <input class="input" type="number" value="{{editing.cooldownTurns}}" bindinput="onFieldInput" data-field="editing.cooldownTurns" placeholder="0" />
+        </view>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

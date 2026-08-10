@@ -1,0 +1,243 @@
+<view class="container">
+
+  <!-- Chapter transition overlay -->
+  <view class="chapter-overlay" wx:if="{{showChapterOverlay}}">
+    <view class="ink-halo"></view>
+    <view class="ch-eyebrow">章 节</view>
+    <view class="ch-title-wrap">
+      <view class="ch-line-h"></view>
+      <text class="ch-title">{{chapterTitle}}</text>
+      <view class="ch-side">
+        <view class="ch-line"></view>
+        <text class="ch-seal">章</text>
+        <view class="ch-line"></view>
+      </view>
+    </view>
+    <view class="ch-note">章节已切换 · 自动存档</view>
+  </view>
+
+  <!-- Loading -->
+  <view class="loading" wx:if="{{loading}}">
+    <text>正在加载世界...</text>
+  </view>
+
+  <!-- Game screen -->
+  <view class="game-screen" wx:else>
+    <!-- Top bar -->
+    <view class="top-bar">
+      <view class="loc">
+        <text class="time-chip">夜</text>
+        <text class="loc-name">{{location.name || location.id || '未知之地'}}</text>
+      </view>
+      <view class="icon-btns">
+        <view class="icon-btn" hover-class="icon-btn-hover" bindtap="onOpenRole">俠</view>
+        <view class="icon-btn" hover-class="icon-btn-hover" bindtap="onOpenQuest">卷</view>
+        <view class="icon-btn" hover-class="icon-btn-hover" bindtap="onOpenNpc">談</view>
+        <view class="icon-btn" hover-class="icon-btn-hover" bindtap="onOpenToc">目</view>
+      </view>
+    </view>
+
+    <!-- Narrative flow -->
+    <scroll-view class="narrative-area" scroll-y scroll-into-view="{{scrollTarget}}"
+                 bindscroll="onScroll" bindtap="onNarrativeTap">
+      <view class="narrative-inner">
+        <view class="turn-mark"><text>第 {{turnNo}} 回合</text></view>
+
+        <block wx:for="{{turns}}" wx:key="index">
+          <view wx:if="{{item.type === 'chapter'}}" class="chapter-head" id="ch-{{item.chId}}-{{chNonce}}">
+            <view class="chh-line"></view>
+            <view class="chh-body">
+              <text class="chh-eyebrow">章 节</text>
+              <text class="chh-title">{{item.title}}</text>
+              <text class="chh-desc" wx:if="{{item.description}}">{{item.description}}</text>
+            </view>
+            <view class="chh-seal">章</view>
+          </view>
+          <view wx:elif="{{item.type === 'dialog'}}" class="dialog">
+            <text class="dialog-who">{{item.speaker}}</text>
+            <text class="dialog-line">{{item.text}}</text>
+          </view>
+          <view wx:elif="{{item.type === 'player'}}" class="player-act">
+            <text>你 · <text class="act-text">{{item.label}}</text></text>
+          </view>
+          <text wx:else class="narration">{{item.text}}</text>
+        </block>
+
+        <view class="error-box" wx:if="{{error}}">
+          <text>{{error}}</text>
+          <view class="error-actions">
+            <button class="btn btn-ghost btn-sm" bindtap="onCancelCustom">关闭</button>
+          </view>
+        </view>
+
+        <view id="narr-end-a" style="height: 1rpx;"></view>
+        <view id="narr-end-b" style="height: 1rpx;"></view>
+      </view>
+    </scroll-view>
+
+    <!-- 展开中提示（点击可跳过） -->
+    <view class="reveal-hint" wx:if="{{revealing}}" bindtap="onNarrativeTap">▼ 点击正文加快展开</view>
+
+    <!-- 用户上滑阅读时暂停自动跟随：点击回到底部继续 -->
+    <view class="scroll-back-fab" wx:if="{{revealPaused}}" hover-class="fab-hover" bindtap="resumeAutoScroll">
+      <text class="fab-arrow">▼</text><text>回到底部</text>
+    </view>
+
+    <!-- Options dock -->
+    <view class="options-dock" wx:if="{{(options.length > 0 || customMode) && narrationDone}}">
+      <view class="dock-line"></view>
+
+      <view class="opt" hover-class="opt-hover"
+            wx:for="{{options}}" wx:key="id"
+            wx:if="{{showAllOptions}}"
+            bindtap="onOptionTap" data-option-id="{{item.id}}">
+        <text class="opt-badge">{{item.badge}}</text>
+        <view class="opt-body">
+          <text class="opt-text">{{item.text}}</text>
+          <text class="opt-hint" wx:if="{{item.hint}}">{{item.hint}}</text>
+        </view>
+      </view>
+
+      <!-- 折叠条：一键收起/展开全部选项（默认展开） -->
+      <view class="opt-more" wx:if="{{options.length > 3}}" hover-class="opt-hover" bindtap="onToggleOptions">
+        <text wx:if="{{showAllOptions}}">收起选项 ▲</text>
+        <text wx:else>展开全部选项 ▼</text>
+      </view>
+
+      <!-- Free input row -->
+      <view class="input-row" wx:if="{{customMode}}">
+        <input class="field" value="{{freeInput}}" bindinput="onCustomInput"
+               bindconfirm="onInputConfirm" placeholder="写下你自己的行动…"
+               focus="{{customFocused}}" confirm-type="send" />
+        <view class="send-btn" hover-class="send-btn-hover" bindtap="onInputConfirm">行</view>
+      </view>
+      <view class="input-row idle" wx:else bindtap="onInputFocus">
+        <view class="field-placeholder">或者，写下你自己的行动…</view>
+        <view class="send-btn">行</view>
+      </view>
+    </view>
+
+    <!-- Thinking indicator：思考期（等待首个叙事 delta）/ 叙事结束后生成选项时显示 -->
+    <view class="thinking" wx:if="{{isNarrating && !revealing}}">
+      <text>{{narrationDone ? '正在生成选项' : '正在生成剧情'}}</text>
+      <view class="dots">
+        <text class="dot">·</text>
+        <text class="dot">·</text>
+        <text class="dot">·</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 角色面板 ===== -->
+  <view class="panel-mask" wx:if="{{showPanel !== 'none'}}" bindtap="onClosePanel"></view>
+  <view class="drawer {{showPanel !== 'none' ? 'drawer-open' : ''}}" wx:if="{{showPanel !== 'none'}}">
+    <view class="drawer-inner">
+
+      <!-- 角色 -->
+      <block wx:if="{{showPanel === 'role'}}">
+        <view class="p-head">
+          <view class="p-avatar">俠</view>
+          <view>
+            <view class="p-name">{{pcName || '无名'}}</view>
+            <view class="p-sub">{{powerLevel || '凡人'}}</view>
+          </view>
+          <text class="seal p-seal">修</text>
+        </view>
+
+        <view class="p-sec">境 界</view>
+        <view class="realm-steps">
+          <view class="realm-step {{item.state}}" wx:for="{{realmSteps}}" wx:key="label">
+            <view class="node"></view>
+            <text class="rl">{{item.label}}</text>
+          </view>
+        </view>
+
+        <view class="p-sec">属 性</view>
+        <view class="attr-row" wx:for="{{attrBars}}" wx:key="id">
+          <view class="a-top">
+            <text class="a-name">{{item.name}}</text>
+            <text class="a-val">{{item.value}} / {{item.max}}</text>
+          </view>
+          <view class="bar"><i style="width: {{item.percent}}%"></i></view>
+        </view>
+
+        <view class="p-sec">行 囊</view>
+        <view class="items" wx:if="{{inventory.length > 0}}">
+          <text class="item-chip" wx:for="{{inventory}}" wx:key="*this">{{item}}</text>
+        </view>
+        <text class="p-empty" wx:else>空空如也</text>
+
+        <view class="p-sec">业 缘</view>
+        <text class="karma-note">因果 · 善 {{karma}}<text wx:if="{{karma < 0}}">（暗中影响天命与 NPC 态度）</text></text>
+        <view class="p-background" wx:if="{{pcBackground}}">{{pcBackground}}</view>
+      </block>
+
+      <!-- 任务 -->
+      <block wx:if="{{showPanel === 'quest'}}">
+        <view class="p-head"><text class="p-name">任务</text><text class="p-sub">当前进行中的机缘</text></view>
+        <view class="quest-list" wx:if="{{quests.length > 0}}">
+          <view class="quest" wx:for="{{quests}}" wx:key="name">
+            <text class="quest-name">{{item.name}}</text>
+            <text class="quest-stage">{{item.stage}}</text>
+          </view>
+        </view>
+        <text class="p-empty" wx:else>暂无进行中的任务</text>
+      </block>
+
+      <!-- TOC -->
+      <block wx:if="{{showPanel === 'toc'}}">
+        <view class="p-head"><text class="p-name">目 录</text><text class="p-sub">各章节进度</text></view>
+        <view class="toc-list" wx:if="{{chapters.length > 0}}">
+          <view class="toc-item {{item.current ? 'toc-current' : ''}} {{item.reached ? '' : 'toc-locked'}}"
+                hover-class="{{item.reached ? 'toc-hover' : ''}}"
+                wx:for="{{chapters}}" wx:key="id"
+                bindtap="onTocTap" data-ch-id="{{item.id}}">
+            <view class="toc-num">{{item.order + 1}}</view>
+            <view class="toc-body">
+              <view class="toc-title-row">
+                <text class="toc-title">{{item.title}}</text>
+                <text class="toc-state" wx:if="{{item.current}}">当 前</text>
+                <text class="toc-state toc-state-locked" wx:elif="{{!item.reached}}">未 至</text>
+              </view>
+              <text class="toc-desc" wx:if="{{item.description}}">{{item.description}}</text>
+            </view>
+            <text class="toc-go" wx:if="{{item.reached}}">›</text>
+          </view>
+        </view>
+        <text class="p-empty" wx:else>暂无章节</text>
+      </block>
+
+      <!-- NPC -->
+      <block wx:if="{{showPanel === 'npc'}}">
+        <view class="p-head"><text class="p-name">在场之人</text><text class="p-sub">点击可与之交谈</text></view>
+        <view class="npc-list" wx:if="{{npcs.length > 0}}">
+          <view class="npc" hover-class="npc-hover" wx:for="{{npcs}}" wx:key="id"
+                bindtap="onNpcTap" data-npc-id="{{item.id}}" data-npc-name="{{item.name}}">
+            <view class="npc-avatar">{{item.avatarChar}}</view>
+            <view class="npc-body">
+              <text class="npc-name">{{item.name}}</text>
+              <text class="npc-rel">好感 {{item.affection}} · 信任 {{item.trust}}</text>
+              <text class="npc-goal" wx:if="{{item.currentGoal}}">{{item.currentGoal}}</text>
+            </view>
+            <text class="npc-go">談</text>
+          </view>
+        </view>
+        <text class="p-empty" wx:else>四下无人</text>
+      </block>
+
+      <view class="drawer-foot" bindtap="onClosePanel">收起</view>
+    </view>
+  </view>
+
+  <!-- ===== 事件弹层 ===== -->
+  <view class="event-mask" wx:if="{{event}}" bindtap="onCloseEvent"></view>
+  <view class="event-sheet" wx:if="{{event}}">
+    <view class="event-title">{{event.name}}</view>
+    <text class="event-narrative">{{event.narrative}}</text>
+    <view class="event-choice" hover-class="opt-hover"
+          wx:for="{{event.choices}}" wx:key="id" bindtap="onEventChoice" data-option-id="{{item.id}}">
+      {{item.text}}
+    </view>
+  </view>
+
+</view>

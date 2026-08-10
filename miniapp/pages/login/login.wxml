@@ -1,0 +1,21 @@
+<view class="container">
+  <view class="hero">
+    <view class="title-row">
+      <text class="title">三生执笔</text>
+      <text class="seal">演绎</text>
+    </view>
+    <view class="title-line"></view>
+    <text class="subtitle">AI 驱动的沉浸式叙事游戏</text>
+  </view>
+
+  <view class="cta">
+    <button class="btn btn-primary login-btn" bindtap="onLoginTap" loading="{{logging}}" disabled="{{logging}}">
+      微信一键登录
+    </button>
+    <text class="error" wx:if="{{error}}">{{error}}</text>
+  </view>
+
+  <view class="demo-link">
+    <text class="demo-text" bindtap="onSkipTap">跳过登录，先看看</text>
+  </view>
+</view>

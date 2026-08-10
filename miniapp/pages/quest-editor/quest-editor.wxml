@@ -1,0 +1,139 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">任务管理</text>
+    <text class="seal">录</text>
+  </view>
+
+  <view class="search-bar">
+    <input class="input search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索任务名称或描述…" />
+  </view>
+  <view class="list">
+    <view class="card quest-card" wx:for="{{filteredQuests}}" wx:key="id">
+      <view class="quest-main" bindtap="onEdit" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+        <text class="card-name">{{item.name || '(未命名)'}}</text>
+        <text class="card-type">{{item.type === 'main' ? '主线' : item.type === 'hidden' ? '隐藏' : '支线'}}</text>
+      </view>
+      <view class="npc-actions">
+        <button class="btn btn-ghost btn-sm" catchtap="onDuplicate" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+        <button class="btn btn-danger btn-sm quest-del" catchtap="onDelete" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.name}}">删除</button>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{filteredQuests.length === 0 && quests.length > 0}}">
+      <text class="empty-text">没有匹配「{{keyword}}」的任务</text>
+    </view>
+  </view>
+
+  <button class="add-btn" bindtap="onAdd">+ 添加任务</button>
+
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editing.name ? '编辑' : '新建'}} 任务</text>
+          <text class="seal">录</text>
+        </view>
+        <view class="form-group">
+          <text class="label">名称 *</text>
+          <input class="input" value="{{editing.name}}" bindinput="onFieldInput" data-field="editing.name" placeholder="任务名称" />
+        </view>
+        <view class="form-group">
+          <text class="label">描述</text>
+          <textarea class="textarea" value="{{editing.description}}" bindinput="onFieldInput" data-field="editing.description" placeholder="任务描述" />
+        </view>
+        <view class="form-group">
+          <text class="label">类型</text>
+          <picker mode="selector" range="{{questLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
+            <view class="picker">{{questLabels[typeIndex]}}</view>
+          </picker>
+        </view>
+
+        <view class="form-group">
+          <text class="label">阶段</text>
+          <view class="stage-list">
+            <view class="stage-item" wx:for="{{editing.stages}}" wx:key="index">
+              <view class="stage-main" bindtap="onEditStage" data-index="{{index}}">
+                <text class="stage-name">{{item.name || ('阶段 ' + (index + 1))}}</text>
+              </view>
+              <text class="stage-del" catchtap="onDeleteStage" data-index="{{index}}">✕</text>
+            </view>
+          </view>
+          <button class="btn btn-ghost btn-sm" bindtap="onAddStage">+ 添加阶段</button>
+        </view>
+
+        <view class="form-group">
+          <text class="label">开始条件（可选）</text>
+          <condition-editor value="{{startCondition}}" sources="{{conditionSources}}" placeholder="暂无条件（默认立即开始）" bind:change="onStartConditionChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">奖励</text>
+          <view class="rewards-block">
+            <text class="sub-label">属性增量（键=属性 ID）</text>
+            <view class="kv-row" wx:for="{{rewardsAttributes}}" wx:key="uid">
+              <input class="input kv-key" value="{{item.attr}}" bindinput="onRewardsAttrInput" data-uid="{{item.uid}}" data-field="attr" placeholder="属性 ID" />
+              <input class="input kv-val" type="number" value="{{item.value}}" bindinput="onRewardsAttrInput" data-uid="{{item.uid}}" data-field="value" />
+              <text class="kv-del" catchtap="onRemoveRewardsAttr" data-uid="{{item.uid}}">✕</text>
+            </view>
+            <button class="btn btn-ghost btn-sm" bindtap="onAddRewardsAttr">+ 属性奖励</button>
+
+            <text class="sub-label">道具</text>
+            <entity-picker options="{{itemOptions}}" value="{{rewardsItems}}" placeholder="选择奖励道具…" bind:change="onRewardsItemsChange" />
+
+            <text class="sub-label">旗帜</text>
+            <view class="kv-row" wx:for="{{rewardsFlags}}" wx:key="uid">
+              <input class="input kv-key" value="{{item.flag}}" bindinput="onRewardsFlagInput" data-uid="{{item.uid}}" data-field="flag" placeholder="旗帜名" />
+              <picker mode="selector" range="{{['true', 'false']}}" value="{{item.value === 'true' ? 0 : 1}}" bindchange="onRewardsFlagVal" data-uid="{{item.uid}}">
+                <view class="picker kv-val">{{item.value === 'true' ? 'true' : 'false'}}</view>
+              </picker>
+              <text class="kv-del" catchtap="onRemoveRewardsFlag" data-uid="{{item.uid}}">✕</text>
+            </view>
+            <button class="btn btn-ghost btn-sm" bindtap="onAddRewardsFlag">+ 旗帜奖励</button>
+
+            <text class="sub-label">声望（键=NPC ID）</text>
+            <view class="kv-row" wx:for="{{rewardsReputation}}" wx:key="uid">
+              <input class="input kv-key" value="{{item.npc}}" bindinput="onRewardsRepInput" data-uid="{{item.uid}}" data-field="npc" placeholder="NPC ID" />
+              <input class="input kv-val" type="number" value="{{item.value}}" bindinput="onRewardsRepInput" data-uid="{{item.uid}}" data-field="value" />
+              <text class="kv-del" catchtap="onRemoveRewardsRep" data-uid="{{item.uid}}">✕</text>
+            </view>
+            <button class="btn btn-ghost btn-sm" bindtap="onAddRewardsRep">+ 声望奖励</button>
+          </view>
+        </view>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- Stage edit overlay -->
+  <view class="form-overlay" wx:if="{{editingStage}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">编辑阶段</text>
+          <text class="seal">录</text>
+        </view>
+        <view class="form-group">
+          <text class="label">阶段名称</text>
+          <input class="input" value="{{editingStage.name}}" bindinput="onStageFieldInput" data-field="name" placeholder="如：灵根检测" />
+        </view>
+        <view class="form-group">
+          <text class="label">描述</text>
+          <textarea class="textarea" value="{{editingStage.description}}" bindinput="onStageFieldInput" data-field="description" placeholder="阶段内容描述" />
+        </view>
+        <view class="form-group">
+          <text class="label">完成条件（可选）</text>
+          <condition-editor value="{{stageCondition}}" sources="{{conditionSources}}" placeholder="暂无条件（默认立即完成）" bind:change="onStageConditionChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">完成叙述</text>
+          <textarea class="textarea" value="{{editingStage.onComplete}}" bindinput="onStageFieldInput" data-field="onComplete" placeholder="阶段完成时的叙述..." />
+        </view>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancelStage">取消</button>
+          <button class="btn btn-primary" bindtap="onSaveStage">保存阶段</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

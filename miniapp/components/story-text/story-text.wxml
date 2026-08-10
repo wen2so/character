@@ -1,0 +1,4 @@
+<view class="story-text">
+  <text class="text-content">{{displayText || text}}</text>
+  <text class="cursor" wx:if="{{isStreaming}}">▌</text>
+</view>

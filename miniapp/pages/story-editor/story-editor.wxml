@@ -1,0 +1,126 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">剧情结构</text>
+    <text class="seal">录</text>
+  </view>
+
+  <view class="search-bar">
+    <input class="input search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索章节或结局…" />
+  </view>
+
+  <!-- ===== 章节 ===== -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">章节</text>
+      <text class="section-count">{{chapters.length}}</text>
+    </view>
+    <view class="list">
+      <view class="card chap-card" wx:for="{{filteredChapters}}" wx:key="id">
+        <view class="chap-main" bindtap="onEditChapter" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+          <text class="card-name">{{item.title || '(未命名)'}}</text>
+          <text class="card-desc">{{item.description || '-'}}</text>
+          <text class="card-meta">第 {{item.order + 1}} 章</text>
+        </view>
+        <view class="chap-actions">
+          <view class="chap-move">
+            <text class="move-btn" catchtap="onMoveChapter" data-src-index="{{item.__srcIndex}}" data-dir="-1" wx:if="{{item.__srcIndex > 0}}">↑</text>
+            <text class="move-btn" catchtap="onMoveChapter" data-src-index="{{item.__srcIndex}}" data-dir="1" wx:if="{{item.__srcIndex < chapters.length - 1}}">↓</text>
+          </view>
+          <button class="btn btn-ghost btn-sm" catchtap="onDuplicateChapter" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+          <button class="btn btn-danger btn-sm chap-del" catchtap="onDeleteChapter" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.title}}">删除</button>
+        </view>
+      </view>
+    </view>
+    <button class="add-btn" bindtap="onAddChapter">+ 添加章节</button>
+  </view>
+
+  <!-- ===== 结局 ===== -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">结局</text>
+      <text class="section-count">{{endings.length}}</text>
+    </view>
+    <view class="list">
+      <view class="card chap-card" wx:for="{{filteredEndings}}" wx:key="id">
+        <view class="chap-main" bindtap="onEditEnding" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+          <text class="card-name">{{item.name || '(未命名)'}}</text>
+          <text class="card-desc">{{item.description || '-'}}</text>
+          <text class="card-meta">{{item.isGood ? '好结局' : '坏结局'}}</text>
+        </view>
+        <view class="chap-actions">
+          <button class="btn btn-ghost btn-sm" catchtap="onDuplicateEnding" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+          <button class="btn btn-danger btn-sm chap-del" catchtap="onDeleteEnding" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.name}}">删除</button>
+        </view>
+      </view>
+    </view>
+    <button class="add-btn" bindtap="onAddEnding">+ 添加结局</button>
+  </view>
+
+  <!-- ===== 表单弹层 ===== -->
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editingKind === 'chapter' ? (editing.title ? '编辑' : '新建') + '章节' : (editing.name ? '编辑' : '新建') + '结局'}}</text>
+          <text class="seal">录</text>
+        </view>
+        <block wx:if="{{editingKind === 'chapter'}}">
+          <view class="form-group">
+            <text class="label">标题 *</text>
+            <input class="input" value="{{editing.title}}" bindinput="onFieldInput" data-field="editing.title" placeholder="章节标题" />
+          </view>
+          <view class="form-group">
+            <text class="label">描述</text>
+            <textarea class="textarea" value="{{editing.description}}" bindinput="onFieldInput" data-field="editing.description" placeholder="章节简介" />
+          </view>
+          <view class="form-group">
+            <text class="label">触发条件（可选，不填则前一章完成后自动进入）</text>
+            <condition-editor value="{{condition}}" sources="{{conditionSources}}" placeholder="暂无条件" bind:change="onConditionChange" />
+          </view>
+          <view class="form-group">
+            <text class="label">自动存档</text>
+            <switch color="#b0342a" checked="{{editing.autoSave}}" bindchange="onAutoSaveChange" />
+          </view>
+          <view class="form-group">
+            <text class="label">关键 NPC</text>
+            <entity-picker options="{{npcOptions}}" value="{{keyNPCs}}" placeholder="选择关键 NPC…" bind:change="onKeyNpcsChange" />
+          </view>
+          <view class="form-group">
+            <text class="label">关键地点</text>
+            <entity-picker options="{{locationOptions}}" value="{{keyLocations}}" placeholder="选择关键地点…" bind:change="onKeyLocationsChange" />
+          </view>
+          <view class="form-group">
+            <text class="label">叙述指令</text>
+            <textarea class="textarea" value="{{editing.narrativeDirective}}" bindinput="onFieldInput" data-field="editing.narrativeDirective" placeholder="本章的叙事基调与推进重点..." />
+          </view>
+        </block>
+        <block wx:else>
+          <view class="form-group">
+            <text class="label">名称 *</text>
+            <input class="input" value="{{editing.name}}" bindinput="onFieldInput" data-field="editing.name" placeholder="结局名称" />
+          </view>
+          <view class="form-group">
+            <text class="label">描述</text>
+            <textarea class="textarea" value="{{editing.description}}" bindinput="onFieldInput" data-field="editing.description" placeholder="结局简介" />
+          </view>
+          <view class="form-group">
+            <text class="label">达成条件</text>
+            <condition-editor value="{{condition}}" sources="{{conditionSources}}" placeholder="暂无条件" bind:change="onConditionChange" />
+          </view>
+          <view class="form-group">
+            <text class="label">好结局</text>
+            <switch color="#b0342a" checked="{{editing.isGood}}" bindchange="onIsGoodChange" />
+          </view>
+          <view class="form-group">
+            <text class="label">叙述指令</text>
+            <textarea class="textarea" value="{{editing.narrativeDirective}}" bindinput="onFieldInput" data-field="editing.narrativeDirective" placeholder="结局的叙事基调..." />
+          </view>
+        </block>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

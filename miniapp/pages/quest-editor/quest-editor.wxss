@@ -1,0 +1,73 @@
+.container { padding: var(--spacing-md); animation: fadeIn .3s ease-out; }
+.page-title-row { display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); }
+.page-title { flex: 1; font-size: var(--font-size-xl); font-weight: 700; color: var(--ink); letter-spacing: 6rpx; }
+
+/* ===== 任务列表 ===== */
+.list { display: flex; flex-direction: column; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); }
+.quest-card { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-sm); animation: fadeUp .35s ease-out both; transition: transform .2s ease; }
+.quest-main { flex: 1; display: flex; flex-direction: column; gap: 4rpx; }
+.card-name { font-weight: 600; display: block; color: var(--ink); }
+.card-type { font-size: var(--font-size-sm); color: var(--cinnabar); }
+
+/* ===== 添加按钮（虚线） ===== */
+.add-btn {
+  background: var(--bg-card); color: var(--gold);
+  border: 1px dashed var(--gold); border-radius: var(--radius-sm);
+  font-size: var(--font-size-md); padding: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg); letter-spacing: 2rpx;
+}
+.add-btn::after { border: none; }
+
+/* ===== 底部弹层表单 ===== */
+.form-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(59, 50, 38, .45); z-index: 50;
+  display: flex; align-items: flex-end;
+  animation: fadeIn .25s ease-out;
+}
+.form-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border); border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8rpx 32rpx rgba(90, 72, 40, .15);
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom));
+  width: 100%; max-height: 80vh;
+  animation: slideUp .3s ease-out;
+}
+.form-scroll { max-height: 76vh; }
+.form-title { font-size: var(--font-size-lg); font-weight: 700; color: var(--ink); display: block; margin-bottom: var(--spacing-md); letter-spacing: 4rpx; }
+.form-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-md); }
+.form-title-row .form-title { margin-bottom: 0; }
+.form-group { margin-bottom: var(--spacing-md); }
+.picker {
+  background: var(--bg-card); color: var(--ink);
+  padding: var(--spacing-sm); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: var(--font-size-md);
+}
+.form-btns { display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-lg); }
+.form-btns .btn { flex: 1; }
+
+/* stages */
+.stage-list { display: flex; flex-direction: column; gap: var(--spacing-xs); margin-bottom: var(--spacing-sm); }
+.stage-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--spacing-sm) var(--spacing-md); }
+.stage-main { flex: 1; }
+.stage-name { color: var(--ink); font-size: var(--font-size-sm); }
+.stage-del { color: var(--cinnabar); padding: 0 8rpx; }
+.textarea.tall { height: 240rpx; }
+.textarea.mono { font-family: monospace; font-size: var(--font-size-sm); }
+
+/* rewards */
+.rewards-block { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.sub-label { font-size: var(--font-size-sm); color: var(--ink-3); margin-top: var(--spacing-xs); }
+.kv-row { display: flex; align-items: center; gap: var(--spacing-xs); }
+.kv-key { flex: 3; }
+.kv-val { flex: 1; }
+.kv-del { color: var(--cinnabar); padding: 0 8rpx; font-size: var(--font-size-md); }
+
+/* 列表搜索/复制 */
+.search-bar { margin-bottom: var(--spacing-md); }
+.search-input { background: var(--bg-card); }
+.npc-actions { display: flex; align-items: center; gap: var(--spacing-xs); }
+.empty { padding: var(--spacing-lg) 0; text-align: center; }
+.empty-text { color: var(--ink-3); font-size: var(--font-size-sm); }

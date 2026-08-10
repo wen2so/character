@@ -1,0 +1,74 @@
+<view class="container">
+  <view class="hero">
+    <text class="page-title">模型路由</text>
+    <text class="seal">路</text>
+  </view>
+  <text class="desc">配置各游戏阶段使用的模型，保存后立即生效。测试连接会发起一次真实调用。</text>
+
+  <view class="loading" wx:if="{{loading}}"><text>正在加载...</text></view>
+  <view class="error" wx:elif="{{error}}">
+    <text>{{error}}</text>
+    <button bindtap="loadRoutes" class="btn btn-ghost retry-btn">重试</button>
+  </view>
+
+  <view class="route-list" wx:else>
+    <view class="card route-card" hover-class="card-hover" wx:for="{{routes}}" wx:key="id" bindtap="onEdit" data-index="{{index}}">
+      <view class="route-header">
+        <text class="route-name">{{item.label}}</text>
+        <switch color="#b0342a" checked="{{item.isActive}}" catchtap="noop" bindchange="onActiveToggle" data-index="{{index}}" />
+      </view>
+      <text class="route-desc">{{item.provider}} / {{item.modelId}}</text>
+      <text class="route-meta">温度 {{item.temperature}} · 最大 {{item.maxTokens}} tokens · {{item.apiKeyEnv}}</text>
+    </view>
+  </view>
+
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{stageLabels[editingStage]}} — 配置</text>
+          <text class="seal">录</text>
+        </view>
+
+        <view class="form-group">
+          <text class="label">Provider</text>
+          <picker mode="selector" range="{{providers}}" value="{{editing.providerIndex}}" bindchange="onProviderChange">
+            <view class="picker">{{editing.provider}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">模型 ID</text>
+          <input class="input" value="{{editing.modelId}}" bindinput="onFieldInput" data-field="modelId" placeholder="如 deepseek-v4-flash" />
+        </view>
+        <view class="form-group">
+          <text class="label">温度（0-2）</text>
+          <input class="input" type="digit" value="{{editing.temperatureText}}" bindinput="onFieldInput" data-field="temperatureText" placeholder="0.7" />
+        </view>
+        <view class="form-group">
+          <text class="label">最大输出 Tokens</text>
+          <input class="input" type="number" value="{{editing.maxTokensText}}" bindinput="onFieldInput" data-field="maxTokensText" placeholder="4096" />
+        </view>
+        <view class="form-group">
+          <text class="label">API Key 环境变量名</text>
+          <input class="input" value="{{editing.apiKeyEnv}}" bindinput="onFieldInput" data-field="apiKeyEnv" placeholder="如 DEEPSEEK_API_KEY" />
+        </view>
+        <view class="form-group" wx:if="{{editing.provider === '自定义'}}">
+          <text class="label">Base URL</text>
+          <input class="input" value="{{editing.baseUrl}}" bindinput="onFieldInput" data-field="baseUrl" placeholder="https://api.xxx.com/v1" />
+        </view>
+        <view class="form-group">
+          <text class="label">启用</text>
+          <switch color="#b0342a" checked="{{editing.isActive}}" bindchange="onFieldInput" data-field="isActive" />
+        </view>
+
+        <view class="test-result {{testOk ? 'ok' : 'fail'}}" wx:if="{{testResult}}">{{testResult}}</view>
+        <button class="btn btn-ghost" bindtap="onTest" loading="{{testing}}">测试连接</button>
+
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

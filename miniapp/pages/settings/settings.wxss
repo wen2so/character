@@ -1,0 +1,16 @@
+.container { padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-lg); animation: fadeIn .3s ease-out; }
+.section { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.section-title {
+  font-size: var(--font-size-md); color: var(--ink); font-weight: 700; letter-spacing: 2rpx;
+  display: flex; align-items: center; gap: var(--spacing-sm);
+}
+.section-title::before { content: ""; width: 6rpx; height: 24rpx; background: var(--cinnabar); border-radius: 2rpx; }
+.card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-sm);
+}
+.card.row { flex-direction: row; justify-content: space-between; align-items: center; }
+.label { font-size: var(--font-size-md); color: var(--ink); }
+.desc { font-size: var(--font-size-sm); color: var(--ink-secondary); }
+.input { background: var(--bg-card); color: var(--ink); padding: 0 var(--spacing-sm); border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: var(--font-size-sm); line-height: 76rpx; }

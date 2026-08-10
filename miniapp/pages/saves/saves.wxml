@@ -1,0 +1,25 @@
+<view class="container">
+  <text class="section-title">存档管理</text>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>正在加载...</text>
+  </view>
+
+  <view class="empty" wx:elif="{{saves.length === 0}}">
+    <text class="empty-symbol">卷</text>
+    <text class="empty-text">暂无存档</text>
+    <text class="empty-hint">开始一场游戏后，存档会出现在这里</text>
+  </view>
+
+  <view class="save-list" wx:else>
+    <view class="save-card" hover-class="card-hover" style="animation-delay: {{index * 50}}ms"
+          wx:for="{{saves}}" wx:key="id" bindtap="onSaveTap" data-save-id="{{item.id}}" data-instance-id="{{item.instanceId}}">
+      <view class="save-header">
+        <text class="save-label">{{item.label}}</text>
+        <text class="save-slot">{{item.slot === 0 ? '自动' : '手动槽 ' + item.slot}}</text>
+      </view>
+      <text class="save-info">回合 {{item.turnNumber}} · {{item.chapterAtSave || '序章'}}</text>
+      <text class="save-thumb" wx:if="{{item.thumbnail}}">{{item.thumbnail}}</text>
+    </view>
+  </view>
+</view>

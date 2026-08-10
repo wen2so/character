@@ -1,0 +1,9 @@
+.quest-log { background: #1a1a2e; border-top: 1px solid #2a2a4a; padding: 24rpx; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
+.panel-title { font-weight: 600; color: #e0a96d; }
+.close-btn { color: #8b8ba0; font-size: 32rpx; }
+.quest-list { display: flex; flex-direction: column; gap: 12rpx; }
+.quest { background: #16213e; padding: 12rpx 16rpx; border-radius: 8rpx; display: flex; justify-content: space-between; }
+.quest-name { font-size: 24rpx; }
+.quest-stage { font-size: 20rpx; color: #e0a96d; }
+.empty { color: #8b8ba0; font-size: 22rpx; }

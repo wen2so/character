@@ -1,0 +1,7 @@
+.inventory-panel { background: #1a1a2e; border-top: 1px solid #2a2a4a; padding: 24rpx; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
+.panel-title { font-weight: 600; color: #e0a96d; }
+.close-btn { color: #8b8ba0; font-size: 32rpx; }
+.item-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.item { background: #16213e; padding: 8rpx 16rpx; border-radius: 8rpx; font-size: 22rpx; }
+.empty { color: #8b8ba0; font-size: 22rpx; }

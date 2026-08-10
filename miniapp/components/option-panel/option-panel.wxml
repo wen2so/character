@@ -1,0 +1,6 @@
+<view class="option-panel">
+  <view class="option-btn" wx:for="{{options}}" wx:key="id" data-option-id="{{item.id}}" bindtap="onOptionTap">
+    <text class="option-text">{{item.text}}</text>
+    <text class="option-hint" wx:if="{{item.hint}}">{{item.hint}}</text>
+  </view>
+</view>

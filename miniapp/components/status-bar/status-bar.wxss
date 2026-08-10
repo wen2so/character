@@ -1,0 +1,4 @@
+.status-bar { display: flex; flex-wrap: wrap; gap: 8rpx; padding: 12rpx 24rpx; background: #1a1a2e; border-bottom: 1px solid #2a2a4a; }
+.status-item { font-size: 22rpx; color: #8b8ba0; background: #16213e; padding: 4rpx 12rpx; border-radius: 999rpx; }
+.status-item.power { color: #e0a96d; border: 1px solid #5a4a3a; }
+.status-item.location { color: #5b9a6b; }

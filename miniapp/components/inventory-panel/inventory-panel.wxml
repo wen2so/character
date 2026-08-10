@@ -1,0 +1,12 @@
+<view class="inventory-panel" wx:if="{{visible}}">
+  <view class="panel-header">
+    <text class="panel-title">物品</text>
+    <text class="close-btn" bindtap="onClose">✕</text>
+  </view>
+  <view class="item-list">
+    <view class="item" wx:for="{{items}}" wx:key="*this">
+      <text>{{item}}</text>
+    </view>
+    <text class="empty" wx:if="{{items.length === 0}}">空空如也</text>
+  </view>
+</view>

@@ -1,0 +1,34 @@
+.container { padding: var(--spacing-md); animation: fadeIn .3s ease-out; }
+
+.hero { display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); }
+.page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--ink); letter-spacing: 6rpx; flex: 1; }
+
+.create-btn { margin-bottom: var(--spacing-md); }
+
+.entry { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-lg); cursor: pointer; }
+.chevron { color: var(--ink-faint); font-size: var(--font-size-lg); }
+
+.section { margin-bottom: var(--spacing-xl); }
+.section-header { display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); }
+.header-dot { width: 14rpx; height: 14rpx; background: var(--cinnabar); border-radius: 2rpx; transform: rotate(45deg); }
+.section-title { font-size: var(--font-size-lg); font-weight: 700; color: var(--ink); letter-spacing: 4rpx; }
+.header-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+
+.loading, .error { text-align: center; padding: var(--spacing-xl); color: var(--ink-secondary); }
+.retry-btn { margin-top: var(--spacing-md); }
+
+.world-list { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.world-card { padding: var(--spacing-md); }
+.world-main { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.world-card-header { display: flex; justify-content: space-between; align-items: center; }
+.world-name { font-size: var(--font-size-lg); font-weight: 700; color: var(--ink); }
+.world-era { color: var(--gold); font-size: var(--font-size-sm); border-left: 2rpx solid var(--gold); padding-left: var(--spacing-sm); }
+.world-desc { color: var(--ink-secondary); font-size: var(--font-size-sm); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.world-tags { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); }
+.world-actions { display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-md); }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs); padding: var(--spacing-xl); }
+.empty-text { color: var(--ink-secondary); font-size: var(--font-size-md); }
+.empty-hint { color: var(--ink-faint); font-size: var(--font-size-sm); }
+
+.card-hover { transform: translateY(-4rpx); box-shadow: 0 12rpx 32rpx rgba(90, 72, 40, .18); }

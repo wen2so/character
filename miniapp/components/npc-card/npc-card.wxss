@@ -1,0 +1,5 @@
+.npc-card { background: #16213e; border: 1px solid #2a2a4a; border-radius: 12rpx; padding: 16rpx; display: flex; flex-direction: column; gap: 8rpx; }
+.npc-name { font-weight: 600; }
+.npc-personality { font-size: 22rpx; color: #8b8ba0; }
+.npc-stats { display: flex; gap: 16rpx; }
+.stat { font-size: 22rpx; color: #e0a96d; }

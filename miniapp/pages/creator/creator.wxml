@@ -1,0 +1,87 @@
+<view class="container">
+  <view class="hero">
+    <text class="page-title">创作者中心</text>
+    <text class="seal">创</text>
+  </view>
+
+  <button class="btn btn-primary create-btn" bindtap="onCreateWorld">＋ 创建新世界</button>
+
+  <view class="card row entry" bindtap="onModelRoutes" hover-class="card-hover">
+    <text class="label">模型路由配置</text>
+    <text class="chevron">›</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}"><text>正在加载...</text></view>
+  <view class="error" wx:elif="{{error}}">
+    <text>{{error}}</text>
+    <button bindtap="loadAll" class="btn btn-ghost retry-btn">重试</button>
+  </view>
+
+  <block wx:else>
+    <view class="section">
+      <view class="section-header">
+        <view class="header-dot"></view>
+        <text class="section-title">我的世界</text>
+        <view class="header-line"></view>
+      </view>
+
+      <view class="empty" wx:if="{{myWorlds.length === 0}}">
+        <text class="empty-text">尚无世界</text>
+        <text class="empty-hint">点击上方按钮创建你的第一个世界</text>
+      </view>
+
+      <view class="world-list" wx:else>
+        <view class="card world-card" hover-class="card-hover" wx:for="{{myWorlds}}" wx:key="id">
+          <view class="world-main" bindtap="onEditWorld" data-id="{{item.id}}">
+            <view class="world-card-header">
+              <text class="world-name">{{item.name}}</text>
+              <text class="world-era">{{item.era}}</text>
+            </view>
+            <view class="world-tags">
+              <text class="tag" wx:if="{{item.isPreset}}">官方</text>
+              <text class="tag tag-fill" wx:if="{{item.isPublished}}">已发布</text>
+              <text class="tag" wx:else>草稿</text>
+            </view>
+          </view>
+          <view class="world-actions">
+            <button class="btn btn-ghost btn-sm" catchtap="onTogglePublish" data-id="{{item.id}}" data-published="{{item.isPublished}}">
+              {{item.isPublished ? '取消发布' : '发布'}}
+            </button>
+            <button class="btn btn-danger btn-sm" catchtap="onDeleteWorld" data-id="{{item.id}}" data-name="{{item.name}}">删除</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-header">
+        <view class="header-dot"></view>
+        <text class="section-title">广场世界</text>
+        <view class="header-line"></view>
+      </view>
+
+      <view class="empty" wx:if="{{plazaWorlds.length === 0}}">
+        <text class="empty-text">广场暂无世界</text>
+      </view>
+
+      <view class="world-list" wx:else>
+        <view class="card world-card" hover-class="card-hover" wx:for="{{plazaWorlds}}" wx:key="id">
+          <view class="world-main">
+            <view class="world-card-header">
+              <text class="world-name">{{item.name}}</text>
+              <text class="world-era">{{item.era}}</text>
+            </view>
+            <text class="world-desc">{{item.description}}</text>
+            <view class="world-tags">
+              <text class="tag tag-fill" wx:if="{{item.isPreset}}">官方</text>
+              <text class="tag" wx:if="{{item.creatorName}}">{{item.creatorName}}</text>
+            </view>
+          </view>
+          <view class="world-actions">
+            <button class="btn btn-ghost btn-sm" catchtap="onDuplicate" data-id="{{item.id}}" loading="{{duplicating}}">复制</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

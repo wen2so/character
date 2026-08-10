@@ -1,0 +1,124 @@
+.container {
+  padding: var(--spacing-md);
+  padding-bottom: 60rpx;
+  animation: fadeIn .3s ease-out;
+}
+
+.loading, .error {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--ink-secondary);
+}
+.retry-btn { margin-top: var(--spacing-md); }
+
+/* ===== 世界头部 ===== */
+.world-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--spacing-sm);
+}
+.world-name {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 4rpx;
+}
+.world-era {
+  color: var(--gold);
+  font-size: var(--font-size-sm);
+  border-left: 2rpx solid var(--gold);
+  padding-left: var(--spacing-sm);
+}
+.world-desc {
+  color: var(--ink-secondary);
+  font-size: var(--font-size-md);
+  line-height: 1.8;
+}
+.world-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+}
+
+/* ===== 分区卡片 ===== */
+.section {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: var(--spacing-sm);
+  letter-spacing: 2rpx;
+}
+.section-title::before {
+  content: "";
+  width: 6rpx;
+  height: 24rpx;
+  background: var(--cinnabar);
+  border-radius: 4rpx;
+}
+.section-levels {
+  color: var(--ink-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.9;
+}
+
+.create-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.gender-row {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+.gender-btn {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--ink-secondary);
+  font-size: var(--font-size-md);
+  transition: all .2s ease;
+}
+.gender-btn.active {
+  border-color: var(--cinnabar);
+  color: var(--cinnabar);
+  background: rgba(176, 52, 42, .06);
+  font-weight: 600;
+}
+
+.start-btn {
+  margin-top: var(--spacing-sm);
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+.start-btn[disabled] {
+  opacity: 0.6;
+}
+
+.error-inline {
+  text-align: center;
+  color: var(--danger);
+  font-size: var(--font-size-sm);
+}

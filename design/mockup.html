@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三生执笔 · 界面重设计</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============ Design Tokens: 「夜行修仙」 ============
+     night    深墨蓝黑 · 夜色基底
+     night2   卷面 · 卡片
+     moon     月光白 · 主文字（暖白，非纯白）
+     mist     雾青 · 次要文字
+     gold     金箔 · 标题/印章/高光
+     jade     灵光青 · 修为/进度/生机
+     seal     朱砂 · 仅用于印章一点红
+  =================================================== */
+  :root {
+    --night: #0b0f1a;
+    --night2: #121828;
+    --night3: #0e1320;
+    --line: #232c42;
+    --moon: #e9e5d8;
+    --mist: #8b93a8;
+    --faint: #565f75;
+    --gold: #d3a95f;
+    --gold-soft: rgba(211, 169, 95, .16);
+    --jade: #6fc7b2;
+    --seal: #b0342a;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+    --sans: "Noto Sans SC", "PingFang SC", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background:
+      radial-gradient(1100px 500px at 70% -5%, rgba(211, 169, 95, .05), transparent 60%),
+      #05070d;
+    color: var(--moon);
+    font-family: var(--sans);
+    padding: 56px 48px 80px;
+  }
+
+  .doc-head { max-width: 1100px; margin: 0 auto 48px; }
+  .doc-head h1 {
+    font-family: var(--serif); font-weight: 900; font-size: 30px;
+    letter-spacing: 10px; color: var(--moon);
+  }
+  .doc-head h1 em { font-style: normal; color: var(--gold); }
+  .doc-head p { color: var(--mist); font-size: 13px; letter-spacing: 2px; margin-top: 10px; font-weight: 300; }
+
+  .frames {
+    display: flex; flex-wrap: wrap; gap: 56px; justify-content: center; align-items: flex-start;
+  }
+  .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .frame-label {
+    font-size: 12px; letter-spacing: 6px; color: var(--faint); font-weight: 300;
+  }
+  .frame-label b { color: var(--gold); font-weight: 500; }
+
+  /* ============ Phone shell ============ */
+  .phone {
+    width: 340px; height: 736px;
+    background: var(--night);
+    border: 1px solid rgba(211, 169, 95, .14);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, .65), 0 0 0 6px rgba(255, 255, 255, .015);
+  }
+  /* 月晕：右上角淡金辉光，贯穿所有页面 */
+  .phone::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(420px 300px at 88% -6%, rgba(211, 169, 95, .09), transparent 62%),
+      radial-gradient(360px 280px at -10% 108%, rgba(111, 199, 178, .05), transparent 60%);
+  }
+  .phone > * { position: relative; z-index: 1; }
+
+  /* ============ 通用部件 ============ */
+  .seal {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--seal); color: #f5efe2;
+    font-family: var(--serif); font-weight: 600; font-size: 12px;
+    box-shadow: 0 2px 8px rgba(176, 52, 42, .35);
+  }
+  .hairline { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+  .vtext { writing-mode: vertical-rl; letter-spacing: 6px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--mist); letter-spacing: 2px;
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
+  }
+  .chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 6px var(--jade); }
+
+  /* ==================================================
+     ① 首页 · 发现
+  ================================================== */
+  .home { padding: 26px 20px 0; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+  .home-head { display: flex; align-items: center; gap: 10px; }
+  .home-head .title {
+    font-family: var(--serif); font-weight: 900; font-size: 24px; letter-spacing: 8px; color: var(--moon);
+  }
+  .home-sub { font-size: 11px; color: var(--faint); letter-spacing: 3px; margin-top: 2px; font-weight: 300; }
+
+  .continue-card {
+    background: linear-gradient(135deg, var(--night2), var(--night3));
+    border: 1px solid rgba(211, 169, 95, .28);
+    border-radius: 18px; padding: 16px; display: flex; gap: 14px; align-items: stretch;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+  }
+  .continue-card .vlabel {
+    font-family: var(--serif); font-weight: 900; font-size: 17px; color: var(--gold);
+    border-right: 1px solid var(--line); padding-right: 12px;
+  }
+  .continue-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .continue-body .wname { font-family: var(--serif); font-weight: 600; font-size: 16px; color: var(--moon); letter-spacing: 1px; }
+  .continue-body .wprog { font-size: 11px; color: var(--mist); margin-top: 4px; font-weight: 300; }
+  .prog-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+  .prog-bar i { display: block; height: 100%; width: 58%; background: linear-gradient(90deg, var(--jade), rgba(111, 199, 178, .4)); border-radius: 2px; }
+  .continue-cta { align-self: center; font-family: var(--serif); font-size: 12px; color: var(--gold); letter-spacing: 4px; }
+
+  .sec-label { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+  .sec-label span { font-size: 12px; letter-spacing: 5px; color: var(--mist); font-weight: 400; }
+  .sec-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+  .world-scroll { display: flex; gap: 14px; flex: 1; }
+  .world-card {
+    width: 150px; border-radius: 18px; padding: 16px 14px;
+    display: flex; flex-direction: column; align-items: stretch;
+    border: 1px solid var(--line); position: relative; overflow: hidden;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .5);
+  }
+  .world-card.xianxia {
+    background:
+      radial-gradient(160px 120px at 80% 8%, rgba(111, 199, 178, .22), transparent 70%),
+      radial-gradient(200px 160px at 10% 95%, rgba(211, 169, 95, .14), transparent 65%),
+      linear-gradient(170deg, #101826, #0b101c);
+  }
+  .world-card.apoc {
+    background:
+      radial-gradient(160px 130px at 75% 6%, rgba(176, 52, 42, .3), transparent 70%),
+      radial-gradient(200px 170px at 15% 96%, rgba(139, 147, 168, .12), transparent 65%),
+      linear-gradient(170deg, #171318, #0c0b12);
+  }
+  .world-card .w-title {
+    font-family: var(--serif); font-weight: 900; font-size: 30px; color: var(--moon);
+    letter-spacing: 4px; line-height: 1.25;
+  }
+  .world-card .w-era { font-size: 10px; color: var(--mist); letter-spacing: 2px; margin-top: 8px; font-weight: 300; }
+  .world-card .w-desc {
+    font-size: 10.5px; color: var(--faint); line-height: 1.8; margin-top: 10px; font-weight: 300;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .world-card .w-foot { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .world-card .w-tags { display: flex; gap: 5px; }
+  .tag {
+    font-size: 9px; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid rgba(211, 169, 95, .45); color: var(--gold);
+  }
+  .tag.official { background: var(--seal); border-color: var(--seal); color: #f5efe2; }
+  .w-arrow { color: var(--faint); font-size: 14px; }
+
+  .tabbar {
+    display: flex; justify-content: space-around; padding: 12px 0 26px;
+    border-top: 1px solid var(--line); background: rgba(11, 15, 26, .9);
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--faint); letter-spacing: 2px; }
+  .tab.active { color: var(--gold); }
+  .tab .glyph { font-family: var(--serif); font-size: 16px; }
+
+  /* ==================================================
+     ② 游戏页 · 剧情流
+  ================================================== */
+  .play { display: flex; flex-direction: column; flex: 1; }
+  .play-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 18px 12px;
+  }
+  .play-top .loc { display: flex; align-items: center; gap: 8px; }
+  .play-top .loc .name { font-family: var(--serif); font-size: 14px; color: var(--gold); letter-spacing: 3px; font-weight: 600; }
+  .play-top .loc .time { font-size: 10px; color: var(--faint); letter-spacing: 2px; font-weight: 300; }
+  .icon-btns { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 13px; color: var(--mist); background: var(--night2);
+  }
+
+  .story {
+    flex: 1; overflow: hidden; padding: 6px 18px 10px;
+    display: flex; flex-direction: column; gap: 14px;
+    mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 100%);
+  }
+  .turn-mark { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
+  .turn-mark::before, .turn-mark::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .turn-mark span { font-size: 9px; color: var(--faint); letter-spacing: 4px; }
+
+  .narration {
+    font-family: var(--serif); font-size: 14.5px; line-height: 2.05; color: var(--moon);
+    text-align: justify; font-weight: 400;
+  }
+  .narration em { font-style: normal; color: var(--gold); }
+
+  .dialog {
+    background: linear-gradient(180deg, rgba(211, 169, 95, .07), rgba(211, 169, 95, .02));
+    border: 1px solid rgba(211, 169, 95, .18);
+    border-left: 2px solid var(--gold);
+    border-radius: 4px 14px 14px 4px;
+    padding: 12px 14px;
+  }
+  .dialog .who { font-family: var(--serif); font-size: 12px; color: var(--gold); letter-spacing: 3px; margin-bottom: 6px; font-weight: 600; }
+  .dialog .line { font-family: var(--serif); font-size: 14px; line-height: 1.95; color: var(--moon); }
+
+  .player-act {
+    align-self: center; font-size: 11px; color: var(--mist); letter-spacing: 1px;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; background: var(--night2);
+  }
+  .player-act b { color: var(--jade); font-weight: 500; }
+
+  .options-dock {
+    padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 8px;
+    background: linear-gradient(180deg, transparent, rgba(11, 15, 26, .92) 30%);
+  }
+  .dock-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(211, 169, 95, .4), transparent); margin-bottom: 4px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--night2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .opt .badge {
+    width: 26px; height: 26px; flex: none; border-radius: 7px;
+    border: 1px solid rgba(211, 169, 95, .55); color: var(--gold);
+    font-family: var(--serif); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--gold-soft);
+  }
+  .opt .opt-body { display: flex; flex-direction: column; gap: 2px; }
+  .opt .opt-text { font-size: 13px; color: var(--moon); font-weight: 400; }
+  .opt .opt-hint { font-size: 10px; color: var(--faint); font-weight: 300; letter-spacing: .5px; }
+
+  .input-row { display: flex; gap: 8px; margin-top: 2px; }
+  .input-row .field {
+    flex: 1; background: var(--night3); border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 16px; font-size: 12px; color: var(--faint); font-weight: 300; letter-spacing: 1px;
+  }
+  .input-row .send {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    background: linear-gradient(140deg, var(--jade), #3f8a78);
+    color: #06120f; font-family: var(--serif); font-weight: 900; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(111, 199, 178, .35);
+  }
+
+  /* ==================================================
+     ③ 角色面板 · 抽屉
+  ================================================== */
+  .panel-page { flex: 1; position: relative; }
+  .panel-dim { position: absolute; inset: 0; background: rgba(5, 8, 14, .72); }
+  .panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 264px;
+    background: linear-gradient(180deg, var(--night2), var(--night3));
+    border-left: 1px solid rgba(211, 169, 95, .22);
+    padding: 30px 18px 20px; display: flex; flex-direction: column; gap: 16px;
+    box-shadow: -24px 0 60px rgba(0, 0, 0, .55);
+  }
+  .p-head { display: flex; align-items: center; gap: 12px; }
+  .p-avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 32% 28%, rgba(211, 169, 95, .5), rgba(211, 169, 95, .08) 70%), var(--night);
+    border: 1px solid rgba(211, 169, 95, .4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 19px; color: var(--gold); font-weight: 600;
+  }
+  .p-name { font-family: var(--serif); font-size: 17px; color: var(--moon); letter-spacing: 2px; font-weight: 900; }
+  .p-sub { font-size: 10px; color: var(--mist); margin-top: 3px; letter-spacing: 2px; font-weight: 300; }
+
+  .p-sec { font-size: 10px; letter-spacing: 5px; color: var(--faint); display: flex; align-items: center; gap: 10px; }
+  .p-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .realm-steps { display: flex; align-items: center; gap: 0; }
+  .realm-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .realm-step .node {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--night); border: 1px solid var(--line);
+  }
+  .realm-step.done .node { background: var(--gold); border-color: var(--gold); }
+  .realm-step.now .node {
+    background: var(--jade); border-color: var(--jade);
+    box-shadow: 0 0 10px rgba(111, 199, 178, .8);
+    width: 11px; height: 11px;
+  }
+  .realm-step .rl { font-size: 9px; color: var(--faint); letter-spacing: 1px; }
+  .realm-step.now .rl { color: var(--jade); }
+  .realm-step.done .rl { color: var(--gold); }
+  .realm-track { display: flex; align-items: center; }
+
+  .attr-row { display: flex; flex-direction: column; gap: 5px; }
+  .attr-row .a-top { display: flex; justify-content: space-between; font-size: 11px; }
+  .attr-row .a-name { color: var(--mist); letter-spacing: 2px; }
+  .attr-row .a-val { color: var(--moon); font-family: var(--serif); }
+  .attr-row .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .attr-row .bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold), rgba(211, 169, 95, .35)); }
+
+  .items { display: flex; gap: 8px; flex-wrap: wrap; }
+  .item-chip {
+    display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--mist);
+    border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; background: var(--night);
+  }
+  .item-chip .ig { font-family: var(--serif); color: var(--gold); font-size: 12px; }
+  .item-chip .cnt { color: var(--jade); font-size: 10px; }
+
+  .karma-note { font-size: 10px; color: var(--faint); letter-spacing: 1px; font-weight: 300; margin-top: auto; text-align: center; }
+  .karma-note b { color: var(--mist); font-weight: 400; }
+
+  /* ==================================================
+     ④ 章节过场 · 竖排金字
+  ================================================== */
+  .chapter {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; position: relative; overflow: hidden;
+    background:
+      radial-gradient(340px 340px at 50% 46%, rgba(211, 169, 95, .13), transparent 65%),
+      var(--night);
+  }
+  .mote { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold); opacity: .5; }
+  .mote:nth-child(1) { top: 22%; left: 24%; }
+  .mote:nth-child(2) { top: 64%; left: 70%; opacity: .3; }
+  .mote:nth-child(3) { top: 40%; left: 82%; opacity: .4; width: 2px; height: 2px; }
+  .mote:nth-child(4) { top: 76%; left: 30%; opacity: .25; width: 2px; height: 2px; }
+
+  .ch-eyebrow { font-size: 11px; letter-spacing: 8px; color: var(--mist); margin-bottom: 26px; font-weight: 300; }
+  .ch-title-wrap { display: flex; align-items: center; gap: 26px; }
+  .ch-title {
+    font-family: var(--serif); font-weight: 900; font-size: 46px; letter-spacing: 14px;
+    color: transparent;
+    background: linear-gradient(180deg, #f0d9a8, var(--gold) 55%, #8a6a33);
+    -webkit-background-clip: text; background-clip: text;
+    text-shadow: 0 0 40px rgba(211, 169, 95, .25);
+  }
+  .ch-side { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .ch-line { width: 1px; height: 70px; background: linear-gradient(180deg, transparent, rgba(211, 169, 95, .6), transparent); }
+  .ch-seal {
+    width: 34px; height: 34px; border-radius: 7px; background: var(--seal);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 17px; color: #f5efe2; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(176, 52, 42, .45);
+  }
+  .ch-note { position: absolute; bottom: 44px; font-size: 10px; color: var(--faint); letter-spacing: 4px; font-weight: 300; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mote { animation: float 7s ease-in-out infinite alternate; }
+    .mote:nth-child(2) { animation-delay: -2s; }
+    .mote:nth-child(3) { animation-delay: -4s; }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <h1>三生执笔 · <em>夜行修仙</em></h1>
+  <p>界面重设计方案 — 首页 / 游戏页 / 角色面板 / 章节过场</p>
+</header>
+
+<div class="frames">
+
+  <!-- ============ ① 首页 ============ -->
+  <div class="frame-wrap">
+    <div class="phone">
+      <div class="home">
+        <div>
+          <div class="home-head">
+            <span class="seal">演</span>
+            <span class="title">三生执笔</span>
+          </div>
+          <div class="home-sub">AI 交互叙事 · 你的仙途，由你执笔</div>
+        </div>
+
+        <div class="continue-card">
+          <div class="vlabel vtext">续</div>
+          <div class="continue-body">
+            <div>
+              <div class="wname">仙侠 · 太虚门</div>
+              <div class="wprog">第一章 外门风云 · 第 23 回合</div>
+            </div>
+            <div class="prog-bar"><i></i></div>
+          </div>
+          <div class="continue-cta vtext">入局</div>
+        </div>
+
+        <div class="sec-label"><span>发 现 世 界</span></div>
+
+        <div class="world-scroll">
+          <div class="world-card xianxia">
+            <div class="w-title">修仙</div>
+            <div class="w-era">上古仙侠时代</div>
+            <div class="w-desc">灵根觉醒，踏入太虚门。正魔之争、秘境机缘，凡人亦可问鼎大乘。</div>
+            <div class="w-foot">
+              <div class="w-tags"><span class="tag official">官方</span><span class="tag">剧情</span></div>
+              <span class="w-arrow">›</span>
+            </div>
+          </div>
+          <div class="world-card apoc">
+            <div class="w-title">末世</div>
+            <div class="w-era">灾变后第七年</div>
+            <div class="w-desc">城市沦为废土，幸存者据点割据。你要守住的，是人性还是明天？</div>
+            <div class="w-foot">
+              <div class="w-tags"><span class="tag official">官方</span><span class="tag">生存</span></div>
+              <span class="w-arrow">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active"><span class="glyph">卷</span>发现</div>
+        <div class="tab"><span class="glyph">册</span>存档</div>
+        <div class="tab"><span class="glyph">斋</span>我的</div>
+      </div>
+    </div>
+    <div class="frame-label"><b>① 首页</b> · 世界卡即海报</div>
+  </div>
+
+  <!-- ============ ② 游戏页 ============ -->
+  <div class="frame-wrap">
+    <div class="phone">
+      <div class="play">
+        <div class="play-top">
+          <div class="loc">
+            <span class="chip"><span class="dot"></span>夜</span>
+            <span class="name">灵兽森林</span>
+          </div>
+          <div class="icon-btns">
+            <div class="icon-btn">卷</div>
+            <div class="icon-btn">俠</div>
+          </div>
+        </div>
+
+        <div class="story">
+          <div class="turn-mark"><span>第 七 回 合</span></div>
+
+          <p class="narration">暮色四合，林间雾气渐浓。一声低沉的咆哮从灌木丛后传来——一只通体青光的<em>妖狼</em>缓步而出，眼中闪烁着不似野兽的狡黠。</p>
+
+          <div class="dialog">
+            <div class="who">苏灵月</div>
+            <div class="line">别动。它开了灵智……正在掂量我们够不够格当它的猎物。</div>
+          </div>
+
+          <div class="player-act">你 · <b>拔剑迎战</b></div>
+
+          <p class="narration">剑锋出鞘的清鸣撕裂寂静。妖狼弓起脊背，青色妖力在爪尖凝成霜刃——这一战，避无可避。</p>
+        </div>
+
+        <div class="options-dock">
+          <div class="dock-line"></div>
+          <div class="opt">
+            <div class="badge">A</div>
+            <div class="opt-body">
+              <span class="opt-text">运转灵力，正面硬撼妖狼</span>
+              <span class="opt-hint">以力破巧，但灵力消耗巨大</span>
+            </div>
+          </div>
+          <div class="opt">
+            <div class="badge">B</div>
+            <div class="opt-body">
+              <span class="opt-text">与苏师姐背靠背，互为犄角</span>
+              <span class="opt-hint">或可加深她的信任</span>
+            </div>
+          </div>
+          <div class="opt">
+            <div class="badge">C</div>
+            <div class="opt-body">
+              <span class="opt-text">虚晃一剑，引它撞入古藤陷阱</span>
+              <span class="opt-hint">［需 悟性 ≥ 40］</span>
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="field">或者，写下你自己的行动……</div>
+            <div class="send">行</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-label"><b>② 游戏页</b> · 剧情流 + 对话卡 + 常驻输入</div>
+  </div>
+
+  <!-- ============ ③ 角色面板 ============ -->
+  <div class="frame-wrap">
+    <div class="phone">
+      <div class="play">
+        <div class="play-top">
+          <div class="loc">
+            <span class="chip"><span class="dot"></span>夜</span>
+            <span class="name">灵兽森林</span>
+          </div>
+          <div class="icon-btns">
+            <div class="icon-btn">卷</div>
+            <div class="icon-btn">俠</div>
+          </div>
+        </div>
+        <div class="story" style="filter: blur(1px); opacity: .35;">
+          <p class="narration">剑锋出鞘的清鸣撕裂寂静。妖狼弓起脊背，青色妖力在爪尖凝成霜刃——这一战，避无可避。</p>
+        </div>
+      </div>
+      <div class="panel-page">
+        <div class="panel-dim"></div>
+        <div class="panel">
+          <div class="p-head">
+            <div class="p-avatar">俠</div>
+            <div>
+              <div class="p-name">无名</div>
+              <div class="p-sub">太虚门 · 外门弟子</div>
+            </div>
+            <span class="seal" style="margin-left:auto">修</span>
+          </div>
+
+          <div class="p-sec">境 界</div>
+          <div class="realm-steps">
+            <div class="realm-step done"><div class="node"></div><div class="rl">凡人</div></div>
+            <div class="realm-step now"><div class="node"></div><div class="rl">练气</div></div>
+            <div class="realm-step"><div class="node"></div><div class="rl">筑基</div></div>
+            <div class="realm-step"><div class="node"></div><div class="rl">金丹</div></div>
+            <div class="realm-step"><div class="node"></div><div class="rl">元婴</div></div>
+          </div>
+
+          <div class="p-sec">属 性</div>
+          <div class="attr-row">
+            <div class="a-top"><span class="a-name">悟性</span><span class="a-val">42 / 100</span></div>
+            <div class="bar"><i style="width:42%"></i></div>
+          </div>
+          <div class="attr-row">
+            <div class="a-top"><span class="a-name">灵力</span><span class="a-val">68 / 200</span></div>
+            <div class="bar"><i style="width:34%"></i></div>
+          </div>
+          <div class="attr-row">
+            <div class="a-top"><span class="a-name">道心</span><span class="a-val">55 / 100</span></div>
+            <div class="bar"><i style="width:55%"></i></div>
+          </div>
+
+          <div class="p-sec">行 囊</div>
+          <div class="items">
+            <div class="item-chip"><span class="ig">剑</span>入门铁剑</div>
+            <div class="item-chip"><span class="ig">丹</span>聚气丹 <span class="cnt">×3</span></div>
+            <div class="item-chip"><span class="ig">图</span>残破地图</div>
+          </div>
+
+          <div class="karma-note">因果 · <b>善 +12</b>（暗中影响天命与 NPC 态度）</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-label"><b>③ 角色面板</b> · 境界节点 + 属性条 + 行囊</div>
+  </div>
+
+  <!-- ============ ④ 章节过场 ============ -->
+  <div class="frame-wrap">
+    <div class="phone">
+      <div class="chapter">
+        <span class="mote"></span><span class="mote"></span><span class="mote"></span><span class="mote"></span>
+        <div class="ch-eyebrow">第 二 章</div>
+        <div class="ch-title-wrap">
+          <div class="ch-line" style="width:110px;height:1px;background:linear-gradient(90deg,transparent,rgba(211,169,95,.6),transparent)"></div>
+          <div class="ch-title vtext">内门试炼</div>
+          <div class="ch-side">
+            <div class="ch-line"></div>
+            <div class="ch-seal">貳</div>
+            <div class="ch-line"></div>
+          </div>
+        </div>
+        <div class="ch-note">章节已切换 · 自动存档</div>
+      </div>
+    </div>
+    <div class="frame-label"><b>④ 章节过场</b> · 竖排金字 + 朱砂章</div>
+  </div>
+
+</div>
+
+</body>
+</html>

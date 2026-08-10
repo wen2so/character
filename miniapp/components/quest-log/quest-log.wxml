@@ -1,0 +1,13 @@
+<view class="quest-log" wx:if="{{visible}}">
+  <view class="panel-header">
+    <text class="panel-title">任务</text>
+    <text class="close-btn" bindtap="onClose">✕</text>
+  </view>
+  <view class="quest-list">
+    <view class="quest" wx:for="{{quests}}" wx:key="name">
+      <text class="quest-name">{{item.name}}</text>
+      <text class="quest-stage">{{item.stage}}</text>
+    </view>
+    <text class="empty" wx:if="{{quests.length === 0}}">没有进行中的任务</text>
+  </view>
+</view>

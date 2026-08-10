@@ -1,0 +1,4 @@
+.story-text { line-height: 2; font-size: 28rpx; white-space: pre-wrap; word-break: break-word; }
+.text-content {}
+.cursor { color: #e0a96d; animation: blink 1s infinite; }
+@keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }

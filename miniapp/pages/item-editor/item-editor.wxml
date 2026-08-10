@@ -1,0 +1,90 @@
+<view class="container">
+  <view class="page-title-row">
+    <text class="page-title">道具管理</text>
+    <text class="seal">录</text>
+  </view>
+
+  <view class="search-bar">
+    <input class="input search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索道具名称或描述…" />
+  </view>
+  <view class="list">
+    <view class="card item-card" wx:for="{{filteredItems}}" wx:key="id">
+      <view class="item-main" bindtap="onEdit" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">
+        <text class="card-name">{{item.name || '(未命名)'}}</text>
+        <text class="card-desc">{{item.description || '-'}}</text>
+        <text class="card-meta">{{itemLabels[itemTypes.indexOf(item.type)] || '杂物'}}</text>
+      </view>
+      <view class="npc-actions">
+        <button class="btn btn-ghost btn-sm" catchtap="onDuplicate" data-src-index="{{item.__srcIndex}}" data-index="{{index}}">复制</button>
+        <button class="btn btn-danger btn-sm item-del" catchtap="onDelete" data-src-index="{{item.__srcIndex}}" data-index="{{index}}" data-name="{{item.name}}">删除</button>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{filteredItems.length === 0 && items.length > 0}}">
+      <text class="empty-text">没有匹配「{{keyword}}」的道具</text>
+    </view>
+  </view>
+
+  <button class="add-btn" bindtap="onAdd">+ 添加道具</button>
+
+  <view class="form-overlay" wx:if="{{showForm}}">
+    <view class="form-panel">
+      <scroll-view scroll-y class="form-scroll">
+        <view class="form-title-row">
+          <text class="form-title">{{editing.name ? '编辑' : '新建'}} 道具</text>
+          <text class="seal">录</text>
+        </view>
+        <view class="form-group">
+          <text class="label">名称 *</text>
+          <input class="input" value="{{editing.name}}" bindinput="onFieldInput" data-field="editing.name" placeholder="道具名称" />
+        </view>
+        <view class="form-group">
+          <text class="label">描述</text>
+          <textarea class="textarea" value="{{editing.description}}" bindinput="onFieldInput" data-field="editing.description" placeholder="道具描述" />
+        </view>
+        <view class="form-group">
+          <text class="label">类型</text>
+          <picker mode="selector" range="{{itemLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
+            <view class="picker">{{itemLabels[typeIndex]}}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <text class="label">可堆叠</text>
+          <switch color="#b0342a" checked="{{editing.stackable}}" bindchange="onStackableChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">最大堆叠数</text>
+          <input class="input" type="number" value="{{editing.maxStack}}" bindinput="onFieldInput" data-field="editing.maxStack" placeholder="1" />
+        </view>
+        <view class="form-group">
+          <text class="label">可使用地点</text>
+          <entity-picker options="{{locationOptions}}" value="{{usableIn}}" placeholder="选择可使用地点…（不选则不限地点）" bind:change="onUsableInChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">使用条件（可选）</text>
+          <condition-editor value="{{condition}}" sources="{{conditionSources}}" placeholder="暂无条件（任何地点都可使用）" bind:change="onConditionChange" />
+        </view>
+        <view class="form-group">
+          <text class="label">效果</text>
+          <view class="fx-list">
+            <view class="fx-row" wx:for="{{effects}}" wx:key="uid">
+              <picker mode="selector" range="{{effectTypeLabels}}" value="{{item.type === 'flag' ? 1 : item.type === 'trigger_event' ? 2 : 0}}" bindchange="onEffectTypeChange" data-uid="{{item.uid}}">
+                <view class="picker fx-type">{{item.type === 'flag' ? '旗帜' : item.type === 'trigger_event' ? '触发事件' : '属性'}}</view>
+              </picker>
+              <input class="input fx-target" value="{{item.target}}" bindinput="onEffectInput" data-uid="{{item.uid}}" data-field="target" placeholder="属性/旗帜 ID 或事件 ID" />
+              <input wx:if="{{item.type !== 'flag'}}" class="input fx-val" type="number" value="{{item.value}}" bindinput="onEffectInput" data-uid="{{item.uid}}" data-field="value" />
+              <picker wx:else mode="selector" range="{{['true', 'false']}}" value="{{item.value === 'true' ? 0 : 1}}" bindchange="onEffectFlagVal" data-uid="{{item.uid}}">
+                <view class="picker fx-val">{{item.value === 'true' ? 'true' : 'false'}}</view>
+              </picker>
+              <text class="fx-del" catchtap="onRemoveEffect" data-uid="{{item.uid}}">✕</text>
+            </view>
+          </view>
+          <button class="btn btn-ghost btn-sm" bindtap="onAddEffect">+ 添加效果</button>
+        </view>
+        <view class="form-btns">
+          <button class="btn btn-ghost" bindtap="onCancel">取消</button>
+          <button class="btn btn-primary" bindtap="onSave" loading="{{saving}}">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>
